@@ -1,6 +1,6 @@
 # Agente de trading BTC/USDT (Paper) — MEXC · Ollama · Vue
 
-[![CI](https://github.com/javieralejan2005/dl-trading-agent-btcusdt/actions/workflows/ci.yml/badge.svg)](https://github.com/javieralejan2005/dl-trading-agent-btcusdt/actions/workflows/ci.yml)
+[![CI](https://github.com/javieralejan2005/dl-trading-agent-btcusdt-v1/actions/workflows/ci.yml/badge.svg)](https://github.com/javieralejan2005/dl-trading-agent-btcusdt-v1/actions/workflows/ci.yml)
 
 > ⚠️ **Solo simulación (Paper).** No envía órdenes reales, no es asesoría financiera. Proyecto académico de Deep Learning para Finanzas.
 
