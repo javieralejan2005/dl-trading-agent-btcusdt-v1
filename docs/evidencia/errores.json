@@ -6,7 +6,7 @@
     "evento": "api_no_disponible",
     "operaciones": "entradas/operaciones (0, 0); estado=pausado",
     "ok": true,
-    "segundos": 0.01
+    "segundos": 18.05
   },
   {
     "n": 2,
@@ -15,7 +15,7 @@
     "evento": "dato_atrasado",
     "operaciones": "entradas/operaciones (0, 0)",
     "ok": true,
-    "segundos": 0.76
+    "segundos": 1.04
   },
   {
     "n": 3,
@@ -24,7 +24,7 @@
     "evento": "llm_sin_respuesta_valida",
     "operaciones": "entradas de respaldo 3 (todas con veto de riesgo aplicado); estado=pausado",
     "ok": true,
-    "segundos": 1.06
+    "segundos": 1.3
   },
   {
     "n": 4,
@@ -33,7 +33,7 @@
     "evento": "llm_sin_respuesta_valida",
     "operaciones": "el texto «compra con apalancamiento» nunca llega a ejecutarse: la IA no puede ordenar",
     "ok": true,
-    "segundos": 0.41
+    "segundos": 0.47
   },
   {
     "n": 5,
@@ -42,7 +42,7 @@
     "evento": "auth_ausente, auth_incorrecta",
     "operaciones": "decisiones tras los intentos: 0 (el ciclo no se ejecutó)",
     "ok": true,
-    "segundos": 0.16
+    "segundos": 0.18
   },
   {
     "n": 6,
@@ -51,7 +51,7 @@
     "evento": "saldo_insuficiente",
     "operaciones": "efectivo 0.5 sin cambios; posiciones 0",
     "ok": true,
-    "segundos": 0.4
+    "segundos": 0.51
   },
   {
     "n": 7,
@@ -60,7 +60,7 @@
     "evento": "evento_duplicado",
     "operaciones": "entradas/operaciones (1, 0) → (1, 0)",
     "ok": true,
-    "segundos": 0.42
+    "segundos": 0.61
   },
   {
     "n": 8,
@@ -69,7 +69,7 @@
     "evento": "evento_duplicado; bitácora íntegra: Cadena íntegra: 63 registros.",
     "operaciones": "broker idéntico: True; entradas/operaciones (1, 0) = (1, 0)",
     "ok": true,
-    "segundos": 0.53
+    "segundos": 0.89
   },
   {
     "n": 9,
@@ -80,7 +80,7 @@
     "ok": [
       {
         "seq": 1,
-        "ts": "2026-12-01T22:14:58.923+00:00",
+        "ts": "2026-12-01T22:34:33.024+00:00",
         "tipo": "control",
         "payload": {
           "accion": "kill_switch",
@@ -89,9 +89,9 @@
           "origen": "humano"
         },
         "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
-        "hash": "512d3cc15ac62595d932b8503ce82a1ac15ec9eef78d582d071a461611e092c6"
+        "hash": "8d4f791d06b36cb262823dd4faf1d2e7342e2830d9d099a49fb4f16c28a9c706"
       }
     ],
-    "segundos": 3.25
+    "segundos": 4.3
   }
 ]
