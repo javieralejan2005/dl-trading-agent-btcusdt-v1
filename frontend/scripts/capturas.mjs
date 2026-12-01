@@ -2,7 +2,7 @@
 // Requiere backend y frontend corriendo; la clave llega por CAPTURA_API_KEY (nunca VITE_*).
 import { chromium } from '@playwright/test'
 
-const DIRECCION = process.env.CAPTURA_URL ?? 'http://localhost:5173'
+const DIRECCION = process.env.CAPTURA_URL ?? 'http://127.0.0.1:8000'
 const CLAVE = process.env.CAPTURA_API_KEY ?? ''
 const SALIDA = new URL('../../docs/capturas/', import.meta.url).pathname
 
@@ -27,13 +27,15 @@ await sesion({ width: 1280, height: 800 }, '02_clave_incorrecta', async (p) => {
   await entrar(p, 'clave-equivocada')
   await p.waitForSelector('[data-test="error-acceso"]')
 })
-await sesion({ width: 1280, height: 900 }, '03_panel', async (p) => {
+await sesion({ width: 1440, height: 900 }, '03_panel', async (p) => {
+  await entrar(p)
+  await p.waitForSelector('[data-test="tabla-agentes"]')
+  await p.waitForTimeout(800)
+})
+await sesion({ width: 1280, height: 900 }, '04_confirmar_kill_switch', async (p) => {
   await entrar(p)
   await p.waitForSelector('[data-test="tabla-decisiones"]')
-})
-await sesion({ width: 1280, height: 900 }, '04_confirmar_detener', async (p) => {
-  await entrar(p)
-  await p.click('[data-test="detener"]')
+  await p.click('[data-test="kill"]')
   await p.waitForSelector('[data-test="confirmacion"]')
 })
 await sesion({ width: 390, height: 844 }, '05_movil', async (p) => {

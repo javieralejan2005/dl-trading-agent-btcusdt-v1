@@ -3,15 +3,20 @@ import {
   ErrorApi,
   pedir,
   type Control,
-  type Decision,
+  type DecisionDetalle,
+  type DecisionResumen,
   type ErrorRegistrado,
   type Estado,
-  type Orden,
-  type PuntoPatrimonio,
-  type RespuestaCiclo,
-  type RespuestaControl,
-  type VelaApi,
+  type Metricas,
+  type OperacionCerrada,
+  type RegistroBitacora,
+  type RespuestaSimple,
+  type RespuestaVelas,
+  type VerificacionBitacora,
 } from '@/api/cliente'
+import { TiempoReal, type EstadoConexion } from '@/api/tiempoReal'
+
+let tiempoReal: TiempoReal | null = null
 
 /**
  * Estado global de la UI. El modo es siempre PAPER: no existe modo real de órdenes.
@@ -22,13 +27,19 @@ export const useAgenteStore = defineStore('agente', {
     modo: 'PAPER' as const,
     clave: '',
     estado: null as Estado | null,
-    decisiones: [] as Decision[],
+    velas: null as RespuestaVelas | null,
+    decisiones: [] as DecisionResumen[],
+    seleccionada: null as DecisionDetalle | null,
+    operaciones: [] as OperacionCerrada[],
+    metricas: null as Metricas | null,
     errores: [] as ErrorRegistrado[],
-    patrimonio: [] as PuntoPatrimonio[],
-    velas: [] as VelaApi[],
-    ordenes: [] as Orden[],
+    bitacora: [] as RegistroBitacora[],
+    verificacion: null as VerificacionBitacora | null,
+    conexion: 'detenido' as EstadoConexion,
+    conexionDetalle: '',
     mensaje: '',
     error: '',
+    cargando: false,
     ocupado: false,
   }),
   getters: {
@@ -37,47 +48,82 @@ export const useAgenteStore = defineStore('agente', {
   actions: {
     async entrar(clave: string) {
       this.error = ''
+      this.cargando = true
       try {
         this.estado = await pedir<Estado>(clave, '/estado')
         this.clave = clave
         await this.refrescar()
+        this.conectarTiempoReal()
       } catch (e) {
         this.clave = ''
         this.estado = null
         this.error = e instanceof ErrorApi ? e.message : 'Error inesperado al iniciar sesión.'
+      } finally {
+        this.cargando = false
       }
     },
     salir() {
+      tiempoReal?.detener()
+      tiempoReal = null
       this.$reset()
+    },
+    conectarTiempoReal() {
+      if (typeof WebSocket === 'undefined') return
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+      tiempoReal = new TiempoReal({
+        url: `${proto}://${location.host}/ws`,
+        clave: this.clave,
+        sondear: () => this.refrescar(),
+        alEstado: (e, d) => {
+          this.conexion = e
+          this.conexionDetalle = d
+        },
+        alEvento: (tipo, datos) => {
+          if (tipo === 'decision' || tipo === 'ciclo' || tipo === 'estado') void this.refrescar()
+          if (tipo === 'vela_en_curso' && this.velas) this.velas = { ...this.velas, en_curso: datos as RespuestaVelas['en_curso'] }
+          if (tipo === 'error') this.error = (datos as { mensaje?: string }).mensaje ?? 'Error del backend'
+        },
+      })
+      tiempoReal.iniciar()
     },
     async refrescar() {
       try {
-        const [estado, decisiones, errores, patrimonio, velas, ordenes] = await Promise.all([
-          pedir<Estado>(this.clave, '/estado'),
-          pedir<Decision[]>(this.clave, '/decisiones?limite=200'),
-          pedir<ErrorRegistrado[]>(this.clave, '/errores?limite=100'),
-          pedir<PuntoPatrimonio[]>(this.clave, '/patrimonio'),
-          pedir<VelaApi[]>(this.clave, '/velas?limite=200'),
-          pedir<Orden[]>(this.clave, '/ordenes?limite=100'),
+        const c = this.clave
+        const [estado, velas, decisiones, operaciones, metricas, errores, bitacora, verificacion] = await Promise.all([
+          pedir<Estado>(c, '/estado'),
+          pedir<RespuestaVelas>(c, '/velas?limite=300'),
+          pedir<DecisionResumen[]>(c, '/decisiones?limite=200&solo_candidatas=true'),
+          pedir<OperacionCerrada[]>(c, '/operaciones'),
+          pedir<Metricas>(c, '/metricas'),
+          pedir<ErrorRegistrado[]>(c, '/errores?limite=50'),
+          pedir<RegistroBitacora[]>(c, '/bitacora?limite=1000'),
+          pedir<VerificacionBitacora>(c, '/bitacora/verificar'),
         ])
-        Object.assign(this, { estado, decisiones, errores, patrimonio, velas, ordenes })
+        Object.assign(this, { estado, velas, decisiones, operaciones, metricas, errores, verificacion })
+        this.bitacora = bitacora.slice(-30).reverse()
+        if (!this.seleccionada && decisiones[0]) await this.ver(decisiones[0].open_time)
+      } catch (e) {
+        this.manejar(e)
+      }
+    },
+    async ver(openTime: number) {
+      try {
+        this.seleccionada = await pedir<DecisionDetalle>(this.clave, `/decisiones/${openTime}`)
       } catch (e) {
         this.manejar(e)
       }
     },
     async ciclo() {
       await this.accion(async () => {
-        const r = await pedir<RespuestaCiclo>(this.clave, '/ciclo', { metodo: 'POST' })
+        const r = await pedir<RespuestaSimple>(this.clave, '/ciclo', { metodo: 'POST' })
         if (r.ok) this.mensaje = r.mensaje
         else this.error = r.mensaje
+        this.seleccionada = null
       })
     },
     async control(accion: Control['accion']) {
       await this.accion(async () => {
-        const r = await pedir<RespuestaControl>(this.clave, '/control', {
-          metodo: 'POST',
-          cuerpo: { accion, confirmar: true },
-        })
+        const r = await pedir<RespuestaSimple>(this.clave, '/control', { metodo: 'POST', cuerpo: { accion, confirmar: true } })
         this.mensaje = r.mensaje
       })
     },
@@ -95,7 +141,7 @@ export const useAgenteStore = defineStore('agente', {
       }
     },
     manejar(e: unknown) {
-      if (e instanceof ErrorApi && (e.estado === 401 || e.estado === 403)) {
+      if (e instanceof ErrorApi && (e.estado === 401 || e.estado === 403) && e.codigo !== 'modo_real_bloqueado') {
         this.salir()
         this.error = e.message
       } else {

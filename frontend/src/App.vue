@@ -10,16 +10,13 @@ const agente = useAgenteStore()
   <header class="encabezado">
     <h1>Agente BTC/USDT</h1>
     <span class="etiqueta-modo" data-test="modo">{{ agente.modo }}</span>
-    <span
-      v-if="agente.estado"
-      class="etiqueta-datos"
-      :class="agente.estado.modo_datos"
-      data-test="modo-datos"
-      >{{ agente.estado.modo_datos === 'replay' ? 'REPLAY' : 'DATOS REALES' }}</span
-    >
+    <span v-if="agente.estado" class="etiqueta-datos" :class="agente.estado.modo_datos" data-test="modo-datos">{{
+      agente.estado.modo_datos === 'replay' ? 'REPLAY' : 'DATOS REALES'
+    }}</span>
   </header>
-  <p class="descargo">Simulación con dinero virtual. No se envían órdenes reales. No es asesoría financiera.</p>
+  <p class="descargo">Simulación con dinero virtual (PAPER). No se envían órdenes reales. No es asesoría financiera.</p>
   <main>
+    <p v-if="agente.cargando" class="cargando" data-test="cargando">Cargando…</p>
     <PanelAgente v-if="agente.autenticado" />
     <PantallaAcceso v-else />
   </main>
@@ -59,7 +56,10 @@ h1 {
 }
 main {
   padding: 0 1rem 2rem;
-  max-width: 1280px;
+  max-width: 1400px;
   margin: 0 auto;
+}
+.cargando {
+  color: var(--texto-suave);
 }
 </style>

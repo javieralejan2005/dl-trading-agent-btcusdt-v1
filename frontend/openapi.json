@@ -2,6 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Agente BTC/USDT (Paper)",
+    "description": "Gateway del agente. Solo PAPER: no existe ninguna ruta de órdenes reales.",
     "version": "0.1.0"
   },
   "paths": {
@@ -16,11 +17,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object",
-                  "title": "Response Salud Api Salud Get"
+                  "$ref": "#/components/schemas/Salud"
                 }
               }
             }
@@ -31,6 +28,7 @@
     "/api/estado": {
       "get": {
         "summary": "Estado",
+        "description": "Estado del agente, cartera, posición con su bracket, riesgo, modelo, agentes y fuente de datos.",
         "operationId": "estado_api_estado_get",
         "responses": {
           "200": {
@@ -39,6 +37,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Estado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/velas": {
+      "get": {
+        "summary": "Velas",
+        "description": "Velas CERRADAS con indicadores (SMA20/50, Bollinger, VWAP20, RSI14, MACD) y la vela en curso etiquetada.",
+        "operationId": "velas_api_velas_get",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 50,
+              "default": 300,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaVelas"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -62,6 +103,16 @@
               "default": 100,
               "title": "Limite"
             }
+          },
+          {
+            "name": "solo_candidatas",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Solo Candidatas"
+            }
           }
         ],
         "responses": {
@@ -72,7 +123,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Decision"
+                    "$ref": "#/components/schemas/DecisionResumen"
                   },
                   "title": "Response Decisiones Api Decisiones Get"
                 }
@@ -85,6 +136,87 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisiones/{open_time}": {
+      "get": {
+        "summary": "Decision",
+        "description": "Traza completa («Reflejo»): velas, features, modelo, agentes, coordinación, riesgo y orden.",
+        "operationId": "decision_api_decisiones__open_time__get",
+        "parameters": [
+          {
+            "name": "open_time",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Open Time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionDetalle"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/operaciones": {
+      "get": {
+        "summary": "Operaciones",
+        "operationId": "operaciones_api_operaciones_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OperacionCerrada"
+                  },
+                  "type": "array",
+                  "title": "Response Operaciones Api Operaciones Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metricas": {
+      "get": {
+        "summary": "Metricas",
+        "description": "Métricas del paper (con costos) y del backtest/prueba sellada (docs/MODELO.md).",
+        "operationId": "metricas_api_metricas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metricas"
                 }
               }
             }
@@ -138,43 +270,48 @@
         }
       }
     },
-    "/api/patrimonio": {
+    "/api/bitacora": {
       "get": {
-        "summary": "Patrimonio",
-        "operationId": "patrimonio_api_patrimonio_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PuntoPatrimonio"
-                  },
-                  "type": "array",
-                  "title": "Response Patrimonio Api Patrimonio Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/velas": {
-      "get": {
-        "summary": "Velas",
-        "operationId": "velas_api_velas_get",
+        "summary": "Bitacora",
+        "operationId": "bitacora_api_bitacora_get",
         "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Desde"
+            }
+          },
           {
             "name": "limite",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 2000,
+              "maximum": 1000,
               "minimum": 1,
-              "default": 120,
+              "default": 100,
               "title": "Limite"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
             }
           }
         ],
@@ -186,9 +323,9 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/VelaApi"
+                    "$ref": "#/components/schemas/RegistroBitacora"
                   },
-                  "title": "Response Velas Api Velas Get"
+                  "title": "Response Bitacora Api Bitacora Get"
                 }
               }
             }
@@ -206,21 +343,41 @@
         }
       }
     },
-    "/api/ordenes": {
+    "/api/bitacora/verificar": {
       "get": {
-        "summary": "Ordenes",
-        "operationId": "ordenes_api_ordenes_get",
+        "summary": "Bitacora Verificar",
+        "operationId": "bitacora_verificar_api_bitacora_verificar_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificacionBitacora"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bitacora/exportar": {
+      "get": {
+        "summary": "Bitacora Exportar",
+        "operationId": "bitacora_exportar_api_bitacora_exportar_get",
         "parameters": [
           {
-            "name": "limite",
+            "name": "formato",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "maximum": 1000,
-              "minimum": 1,
-              "default": 100,
-              "title": "Limite"
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string",
+              "default": "json",
+              "title": "Formato"
             }
           }
         ],
@@ -229,13 +386,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Orden"
-                  },
-                  "title": "Response Ordenes Api Ordenes Get"
-                }
+                "schema": {}
               }
             }
           },
@@ -255,6 +406,7 @@
     "/api/ciclo": {
       "post": {
         "summary": "Ciclo",
+        "description": "Ciclo manual (en replay avanza UNA vela histórica cerrada).",
         "operationId": "ciclo_api_ciclo_post",
         "responses": {
           "200": {
@@ -262,7 +414,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RespuestaCiclo"
+                  "$ref": "#/components/schemas/RespuestaSimple"
                 }
               }
             }
@@ -273,6 +425,7 @@
     "/api/control": {
       "post": {
         "summary": "Control",
+        "description": "Controles humanos: pausar / reanudar / kill_switch / rearmar. Todos exigen confirmar=true.",
         "operationId": "control_api_control_post",
         "requestBody": {
           "content": {
@@ -290,7 +443,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RespuestaControl"
+                  "$ref": "#/components/schemas/RespuestaSimple"
                 }
               }
             }
@@ -308,19 +461,77 @@
         }
       }
     },
-    "/api/llm": {
-      "get": {
-        "summary": "Llm Info",
-        "operationId": "llm_info_api_llm_get",
+    "/api/modo": {
+      "post": {
+        "summary": "Modo",
+        "description": "Solo se acepta 'paper'. Cualquier otro modo (real, live…) se rechaza con 403 y queda registrado.",
+        "operationId": "modo_api_modo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudModo"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Llm Info Api Llm Get"
+                  "$ref": "#/components/schemas/RespuestaSimple"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/paper/ordenes": {
+      "post": {
+        "summary": "Orden Paper",
+        "description": "Entrada Paper manual con bracket. Valida símbolo, lado, cantidad (paso), tick, SL/TP coherentes y riesgo.",
+        "operationId": "orden_paper_api_paper_ordenes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrdenManual"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaSimple"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -331,17 +542,57 @@
   },
   "components": {
     "schemas": {
+      "AgentesEstado": {
+        "properties": {
+          "activos": {
+            "type": "boolean",
+            "title": "Activos"
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm"
+          },
+          "pesos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Pesos"
+          },
+          "auditoria": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Auditoria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "activos",
+          "llm",
+          "pesos",
+          "auditoria"
+        ],
+        "title": "AgentesEstado"
+      },
       "Cartera": {
         "properties": {
-          "efectivo_usdt": {
+          "efectivo": {
             "type": "number",
-            "title": "Efectivo Usdt"
+            "title": "Efectivo"
           },
-          "btc": {
-            "type": "number",
-            "title": "Btc"
-          },
-          "precio_ref": {
+          "patrimonio": {
             "anyOf": [
               {
                 "type": "number"
@@ -350,43 +601,28 @@
                 "type": "null"
               }
             ],
-            "title": "Precio Ref"
-          },
-          "patrimonio_usdt": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Patrimonio Usdt"
+            "title": "Patrimonio"
           },
           "capital_inicial": {
             "type": "number",
             "title": "Capital Inicial"
           },
-          "rendimiento_pct": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rendimiento Pct"
+          "pico": {
+            "type": "number",
+            "title": "Pico"
+          },
+          "racha_perdidas": {
+            "type": "integer",
+            "title": "Racha Perdidas"
           }
         },
         "type": "object",
         "required": [
-          "efectivo_usdt",
-          "btc",
-          "precio_ref",
-          "patrimonio_usdt",
+          "efectivo",
+          "patrimonio",
           "capital_inicial",
-          "rendimiento_pct"
+          "pico",
+          "racha_perdidas"
         ],
         "title": "Cartera"
       },
@@ -395,9 +631,10 @@
           "accion": {
             "type": "string",
             "enum": [
-              "iniciar",
               "pausar",
-              "detener"
+              "reanudar",
+              "kill_switch",
+              "rearmar"
             ],
             "title": "Accion"
           },
@@ -413,132 +650,91 @@
         ],
         "title": "Control"
       },
-      "Decision": {
+      "DecisionDetalle": {
         "properties": {
           "open_time": {
             "type": "integer",
             "title": "Open Time"
           },
-          "fecha_vela": {
+          "fecha": {
             "type": "string",
-            "title": "Fecha Vela"
+            "title": "Fecha"
           },
-          "creado": {
+          "accion": {
             "type": "string",
-            "title": "Creado"
-          },
-          "estrategia": {
-            "type": "string",
-            "title": "Estrategia"
-          },
-          "cierre": {
-            "type": "number",
-            "title": "Cierre"
-          },
-          "pronostico": {
-            "type": "number",
-            "title": "Pronostico"
-          },
-          "umbral": {
-            "type": "number",
-            "title": "Umbral"
-          },
-          "senal_modelo": {
-            "type": "string",
-            "title": "Senal Modelo"
-          },
-          "distancia_sma20": {
-            "type": "number",
-            "title": "Distancia Sma20"
-          },
-          "volatilidad_20": {
-            "type": "number",
-            "title": "Volatilidad 20"
-          },
-          "propuesta": {
-            "type": "string",
-            "title": "Propuesta"
-          },
-          "justificacion": {
-            "type": "string",
-            "title": "Justificacion"
-          },
-          "llm_valido": {
-            "type": "boolean",
-            "title": "Llm Valido"
-          },
-          "llm_latencia_ms": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Llm Latencia Ms"
-          },
-          "llm_modelo": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Llm Modelo"
-          },
-          "decision_final": {
-            "type": "string",
-            "title": "Decision Final"
+            "title": "Accion"
           },
           "motivo": {
             "type": "string",
             "title": "Motivo"
           },
-          "rechazada": {
-            "type": "boolean",
-            "title": "Rechazada"
+          "bitacora_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bitacora Seq"
           },
-          "reglas": {
-            "type": "string",
-            "title": "Reglas"
-          },
-          "modelo_version": {
-            "type": "string",
-            "title": "Modelo Version"
-          },
-          "provisional": {
-            "type": "boolean",
-            "title": "Provisional"
+          "traza": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Traza"
           }
         },
         "type": "object",
         "required": [
           "open_time",
-          "fecha_vela",
-          "creado",
-          "estrategia",
-          "cierre",
-          "pronostico",
-          "umbral",
-          "senal_modelo",
-          "distancia_sma20",
-          "volatilidad_20",
-          "propuesta",
-          "justificacion",
-          "llm_valido",
-          "llm_latencia_ms",
-          "llm_modelo",
-          "decision_final",
+          "fecha",
+          "accion",
           "motivo",
-          "rechazada",
-          "reglas",
-          "modelo_version",
-          "provisional"
+          "bitacora_seq",
+          "traza"
         ],
-        "title": "Decision"
+        "title": "DecisionDetalle"
+      },
+      "DecisionResumen": {
+        "properties": {
+          "open_time": {
+            "type": "integer",
+            "title": "Open Time"
+          },
+          "fecha": {
+            "type": "string",
+            "title": "Fecha"
+          },
+          "accion": {
+            "type": "string",
+            "title": "Accion"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          },
+          "bitacora_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bitacora Seq"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open_time",
+          "fecha",
+          "accion",
+          "motivo",
+          "bitacora_seq"
+        ],
+        "title": "DecisionResumen"
       },
       "ErrorRegistrado": {
         "properties": {
@@ -592,13 +788,26 @@
             "type": "string",
             "title": "Simbolo"
           },
+          "temporalidad": {
+            "type": "string",
+            "title": "Temporalidad"
+          },
           "estado": {
             "type": "string",
+            "enum": [
+              "activo",
+              "pausado",
+              "kill_switch"
+            ],
             "title": "Estado"
           },
-          "motivo_estado": {
-            "type": "string",
-            "title": "Motivo Estado"
+          "kill_switch": {
+            "type": "boolean",
+            "title": "Kill Switch"
+          },
+          "pausado": {
+            "type": "boolean",
+            "title": "Pausado"
           },
           "ultima_vela": {
             "anyOf": [
@@ -633,30 +842,52 @@
             ],
             "title": "Replay Reloj"
           },
+          "fuente": {
+            "$ref": "#/components/schemas/Fuente"
+          },
           "cartera": {
             "$ref": "#/components/schemas/Cartera"
           },
-          "riesgo": {
-            "$ref": "#/components/schemas/RiesgoResumen"
-          },
-          "modelo": {
-            "$ref": "#/components/schemas/ModeloInfo"
-          },
-          "llm_modelo": {
+          "posicion": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Posicion"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Llm Modelo"
+            ]
           },
-          "ultima_decision": {
+          "pendiente": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Decision"
+                "$ref": "#/components/schemas/Pendiente"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "riesgo": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Riesgo"
+          },
+          "costos": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Costos"
+          },
+          "modelo": {
+            "$ref": "#/components/schemas/ModeloEstado"
+          },
+          "agentes": {
+            "$ref": "#/components/schemas/AgentesEstado"
+          },
+          "vela_en_curso": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VelaEnCurso"
               },
               {
                 "type": "null"
@@ -669,18 +900,42 @@
           "modo",
           "modo_datos",
           "simbolo",
+          "temporalidad",
           "estado",
-          "motivo_estado",
+          "kill_switch",
+          "pausado",
           "ultima_vela",
           "proxima_ejecucion",
           "replay_reloj",
+          "fuente",
           "cartera",
+          "posicion",
+          "pendiente",
           "riesgo",
+          "costos",
           "modelo",
-          "llm_modelo",
-          "ultima_decision"
+          "agentes",
+          "vela_en_curso"
         ],
         "title": "Estado"
+      },
+      "Fuente": {
+        "properties": {
+          "descripcion": {
+            "type": "string",
+            "title": "Descripcion"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "descripcion",
+          "estado"
+        ],
+        "title": "Fuente"
       },
       "HTTPValidationError": {
         "properties": {
@@ -695,7 +950,332 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "ModeloInfo": {
+      "Indicadores": {
+        "properties": {
+          "sma20": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Sma20"
+          },
+          "sma50": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Sma50"
+          },
+          "bb_inf": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Bb Inf"
+          },
+          "bb_sup": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Bb Sup"
+          },
+          "vwap20": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Vwap20"
+          },
+          "rsi14": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Rsi14"
+          },
+          "macd": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Macd"
+          },
+          "macd_senal": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Macd Senal"
+          },
+          "macd_hist": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Macd Hist"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sma20",
+          "sma50",
+          "bb_inf",
+          "bb_sup",
+          "vwap20",
+          "rsi14",
+          "macd",
+          "macd_senal",
+          "macd_hist"
+        ],
+        "title": "Indicadores"
+      },
+      "Metricas": {
+        "properties": {
+          "paper": {
+            "$ref": "#/components/schemas/MetricasPaper"
+          },
+          "backtest": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backtest"
+          },
+          "curva": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Curva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paper",
+          "backtest",
+          "curva"
+        ],
+        "title": "Metricas"
+      },
+      "MetricasPaper": {
+        "properties": {
+          "escenario_costos": {
+            "type": "string",
+            "title": "Escenario Costos"
+          },
+          "operaciones": {
+            "type": "integer",
+            "title": "Operaciones"
+          },
+          "ganadoras": {
+            "type": "integer",
+            "title": "Ganadoras"
+          },
+          "win_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Rate"
+          },
+          "wilson_inf": {
+            "type": "number",
+            "title": "Wilson Inf"
+          },
+          "wilson_sup": {
+            "type": "number",
+            "title": "Wilson Sup"
+          },
+          "expectativa_usdt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectativa Usdt"
+          },
+          "expectativa_r": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectativa R"
+          },
+          "profit_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Factor"
+          },
+          "rr_neto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rr Neto"
+          },
+          "acierto_equilibrio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acierto Equilibrio"
+          },
+          "drawdown_max": {
+            "type": "number",
+            "title": "Drawdown Max"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharpe"
+          },
+          "rendimiento_neto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendimiento Neto"
+          },
+          "comisiones_totales": {
+            "type": "number",
+            "title": "Comisiones Totales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "escenario_costos",
+          "operaciones",
+          "ganadoras",
+          "win_rate",
+          "wilson_inf",
+          "wilson_sup",
+          "expectativa_usdt",
+          "expectativa_r",
+          "profit_factor",
+          "rr_neto",
+          "acierto_equilibrio",
+          "drawdown_max",
+          "sharpe",
+          "rendimiento_neto",
+          "comisiones_totales"
+        ],
+        "title": "MetricasPaper"
+      },
+      "ModeloEstado": {
         "properties": {
           "nombre": {
             "type": "string",
@@ -705,151 +1285,330 @@
             "type": "string",
             "title": "Version"
           },
-          "delta": {
-            "type": "number",
-            "title": "Delta"
-          },
-          "provisional": {
+          "usable": {
             "type": "boolean",
-            "title": "Provisional"
+            "title": "Usable"
+          },
+          "umbral": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umbral"
           }
         },
         "type": "object",
         "required": [
           "nombre",
           "version",
-          "delta",
-          "provisional"
+          "usable",
+          "umbral"
         ],
-        "title": "ModeloInfo"
+        "title": "ModeloEstado"
       },
-      "Orden": {
+      "OperacionCerrada": {
         "properties": {
-          "id": {
-            "type": "integer",
-            "title": "Id"
+          "clave": {
+            "type": "string",
+            "title": "Clave"
           },
           "lado": {
             "type": "string",
             "title": "Lado"
           },
-          "estado": {
-            "type": "string",
-            "title": "Estado"
+          "cantidad": {
+            "type": "number",
+            "title": "Cantidad"
           },
-          "creada": {
-            "type": "string",
-            "title": "Creada"
-          },
-          "ejecutar_open_time": {
+          "entrada_open_time": {
             "type": "integer",
-            "title": "Ejecutar Open Time"
+            "title": "Entrada Open Time"
           },
-          "precio": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Precio"
+          "salida_open_time": {
+            "type": "integer",
+            "title": "Salida Open Time"
           },
-          "cantidad_btc": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cantidad Btc"
+          "precio_entrada": {
+            "type": "number",
+            "title": "Precio Entrada"
           },
-          "monto_usdt": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Monto Usdt"
+          "precio_salida": {
+            "type": "number",
+            "title": "Precio Salida"
           },
-          "costo_usdt": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Costo Usdt"
+          "sl": {
+            "type": "number",
+            "title": "Sl"
           },
-          "motivo": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Motivo"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "lado",
-          "estado",
-          "creada",
-          "ejecutar_open_time",
-          "precio",
-          "cantidad_btc",
-          "monto_usdt",
-          "costo_usdt",
-          "motivo"
-        ],
-        "title": "Orden"
-      },
-      "PuntoPatrimonio": {
-        "properties": {
-          "fecha": {
+          "tp": {
+            "type": "number",
+            "title": "Tp"
+          },
+          "comisiones": {
+            "type": "number",
+            "title": "Comisiones"
+          },
+          "pnl_neto": {
+            "type": "number",
+            "title": "Pnl Neto"
+          },
+          "riesgo_inicial": {
+            "type": "number",
+            "title": "Riesgo Inicial"
+          },
+          "motivo_salida": {
             "type": "string",
-            "title": "Fecha"
+            "title": "Motivo Salida"
           },
-          "patrimonio": {
+          "r": {
             "type": "number",
-            "title": "Patrimonio"
-          },
-          "efectivo": {
-            "type": "number",
-            "title": "Efectivo"
-          },
-          "btc": {
-            "type": "number",
-            "title": "Btc"
-          },
-          "precio_cierre": {
-            "type": "number",
-            "title": "Precio Cierre"
+            "title": "R"
           }
         },
         "type": "object",
         "required": [
-          "fecha",
-          "patrimonio",
-          "efectivo",
-          "btc",
-          "precio_cierre"
+          "clave",
+          "lado",
+          "cantidad",
+          "entrada_open_time",
+          "salida_open_time",
+          "precio_entrada",
+          "precio_salida",
+          "sl",
+          "tp",
+          "comisiones",
+          "pnl_neto",
+          "riesgo_inicial",
+          "motivo_salida",
+          "r"
         ],
-        "title": "PuntoPatrimonio"
+        "title": "OperacionCerrada"
       },
-      "RespuestaCiclo": {
+      "OrdenManual": {
+        "properties": {
+          "simbolo": {
+            "type": "string",
+            "title": "Simbolo",
+            "examples": [
+              "BTCUSDT"
+            ]
+          },
+          "lado": {
+            "type": "string",
+            "title": "Lado",
+            "examples": [
+              "LARGO"
+            ]
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "mercado",
+              "limite"
+            ],
+            "title": "Tipo",
+            "default": "mercado"
+          },
+          "cantidad": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Cantidad"
+          },
+          "sl": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Sl"
+          },
+          "tp": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tp"
+          },
+          "precio_limite": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Limite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "simbolo",
+          "lado",
+          "cantidad",
+          "sl",
+          "tp"
+        ],
+        "title": "OrdenManual",
+        "description": "Entrada Paper manual (humana). Pasa por la MISMA validación y el MISMO riesgo que las del agente."
+      },
+      "Pendiente": {
+        "properties": {
+          "clave": {
+            "type": "string",
+            "title": "Clave"
+          },
+          "lado": {
+            "type": "string",
+            "title": "Lado"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "cantidad": {
+            "type": "number",
+            "title": "Cantidad"
+          },
+          "sl": {
+            "type": "number",
+            "title": "Sl"
+          },
+          "tp": {
+            "type": "number",
+            "title": "Tp"
+          },
+          "precio_referencia": {
+            "type": "number",
+            "title": "Precio Referencia"
+          },
+          "precio_limite": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Limite"
+          },
+          "expiracion_velas": {
+            "type": "integer",
+            "title": "Expiracion Velas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clave",
+          "lado",
+          "tipo",
+          "cantidad",
+          "sl",
+          "tp",
+          "precio_referencia",
+          "precio_limite",
+          "expiracion_velas"
+        ],
+        "title": "Pendiente"
+      },
+      "Posicion": {
+        "properties": {
+          "clave": {
+            "type": "string",
+            "title": "Clave"
+          },
+          "lado": {
+            "type": "string",
+            "title": "Lado"
+          },
+          "cantidad": {
+            "type": "number",
+            "title": "Cantidad"
+          },
+          "precio_entrada": {
+            "type": "number",
+            "title": "Precio Entrada"
+          },
+          "comision_entrada": {
+            "type": "number",
+            "title": "Comision Entrada"
+          },
+          "sl": {
+            "type": "number",
+            "title": "Sl"
+          },
+          "tp": {
+            "type": "number",
+            "title": "Tp"
+          },
+          "abierta_open_time": {
+            "type": "integer",
+            "title": "Abierta Open Time"
+          },
+          "horizonte_velas": {
+            "type": "integer",
+            "title": "Horizonte Velas"
+          },
+          "velas": {
+            "type": "integer",
+            "title": "Velas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clave",
+          "lado",
+          "cantidad",
+          "precio_entrada",
+          "comision_entrada",
+          "sl",
+          "tp",
+          "abierta_open_time",
+          "horizonte_velas",
+          "velas"
+        ],
+        "title": "Posicion"
+      },
+      "RegistroBitacora": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "ts": {
+            "type": "string",
+            "title": "Ts"
+          },
+          "tipo": {
+            "type": "string",
+            "title": "Tipo"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "prev_hash": {
+            "type": "string",
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "ts",
+          "tipo",
+          "payload",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "RegistroBitacora"
+      },
+      "RespuestaSimple": {
         "properties": {
           "ok": {
             "type": "boolean",
@@ -859,7 +1618,7 @@
             "type": "string",
             "title": "Mensaje"
           },
-          "fecha_vela": {
+          "estado": {
             "anyOf": [
               {
                 "type": "string"
@@ -868,88 +1627,88 @@
                 "type": "null"
               }
             ],
-            "title": "Fecha Vela"
-          },
-          "duplicado": {
-            "type": "boolean",
-            "title": "Duplicado"
-          },
-          "decision": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Decision"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "title": "Estado"
           }
         },
         "type": "object",
         "required": [
           "ok",
-          "mensaje",
-          "fecha_vela",
-          "duplicado",
-          "decision"
+          "mensaje"
         ],
-        "title": "RespuestaCiclo"
+        "title": "RespuestaSimple"
       },
-      "RespuestaControl": {
+      "RespuestaVelas": {
+        "properties": {
+          "velas": {
+            "items": {
+              "$ref": "#/components/schemas/VelaGrafico"
+            },
+            "type": "array",
+            "title": "Velas"
+          },
+          "indicadores": {
+            "$ref": "#/components/schemas/Indicadores"
+          },
+          "en_curso": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VelaEnCurso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nota": {
+            "type": "string",
+            "title": "Nota"
+          }
+        },
+        "type": "object",
+        "required": [
+          "velas",
+          "indicadores",
+          "en_curso",
+          "nota"
+        ],
+        "title": "RespuestaVelas"
+      },
+      "Salud": {
         "properties": {
           "estado": {
             "type": "string",
             "title": "Estado"
           },
-          "mensaje": {
+          "modo": {
             "type": "string",
-            "title": "Mensaje"
+            "const": "PAPER",
+            "title": "Modo"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
           }
         },
         "type": "object",
         "required": [
           "estado",
-          "mensaje"
+          "modo",
+          "version"
         ],
-        "title": "RespuestaControl"
+        "title": "Salud"
       },
-      "RiesgoResumen": {
+      "SolicitudModo": {
         "properties": {
-          "max_exposicion_pct": {
-            "type": "number",
-            "title": "Max Exposicion Pct"
-          },
-          "perdida_diaria_max_pct": {
-            "type": "number",
-            "title": "Perdida Diaria Max Pct"
-          },
-          "antiguedad_max_dato_horas": {
-            "type": "number",
-            "title": "Antiguedad Max Dato Horas"
-          },
-          "costo_por_operacion": {
-            "type": "number",
-            "title": "Costo Por Operacion"
-          },
-          "stop_policy": {
+          "modo": {
             "type": "string",
-            "title": "Stop Policy"
-          },
-          "fallos_consecutivos": {
-            "type": "integer",
-            "title": "Fallos Consecutivos"
+            "title": "Modo"
           }
         },
         "type": "object",
         "required": [
-          "max_exposicion_pct",
-          "perdida_diaria_max_pct",
-          "antiguedad_max_dato_horas",
-          "costo_por_operacion",
-          "stop_policy",
-          "fallos_consecutivos"
+          "modo"
         ],
-        "title": "RiesgoResumen"
+        "title": "SolicitudModo"
       },
       "ValidationError": {
         "properties": {
@@ -991,7 +1750,7 @@
         ],
         "title": "ValidationError"
       },
-      "VelaApi": {
+      "VelaEnCurso": {
         "properties": {
           "fecha": {
             "type": "string",
@@ -1012,6 +1771,10 @@
           "close": {
             "type": "number",
             "title": "Close"
+          },
+          "en_curso": {
+            "type": "boolean",
+            "title": "En Curso"
           }
         },
         "type": "object",
@@ -1020,9 +1783,93 @@
           "open",
           "high",
           "low",
-          "close"
+          "close",
+          "en_curso"
         ],
-        "title": "VelaApi"
+        "title": "VelaEnCurso"
+      },
+      "VelaGrafico": {
+        "properties": {
+          "t": {
+            "type": "integer",
+            "title": "T"
+          },
+          "fecha": {
+            "type": "string",
+            "title": "Fecha"
+          },
+          "open": {
+            "type": "number",
+            "title": "Open"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "close": {
+            "type": "number",
+            "title": "Close"
+          },
+          "volume": {
+            "type": "number",
+            "title": "Volume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t",
+          "fecha",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume"
+        ],
+        "title": "VelaGrafico"
+      },
+      "VerificacionBitacora": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "registros": {
+            "type": "integer",
+            "title": "Registros"
+          },
+          "primer_error": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primer Error"
+          },
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          },
+          "ultimo_hash": {
+            "type": "string",
+            "title": "Ultimo Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "registros",
+          "primer_error",
+          "detalle",
+          "ultimo_hash"
+        ],
+        "title": "VerificacionBitacora"
       }
     }
   }

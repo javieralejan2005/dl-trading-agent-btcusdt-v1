@@ -31,8 +31,31 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Estado */
+        /**
+         * Estado
+         * @description Estado del agente, cartera, posición con su bracket, riesgo, modelo, agentes y fuente de datos.
+         */
         get: operations["estado_api_estado_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/velas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Velas
+         * @description Velas CERRADAS con indicadores (SMA20/50, Bollinger, VWAP20, RSI14, MACD) y la vela en curso etiquetada.
+         */
+        get: operations["velas_api_velas_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -58,6 +81,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/decisiones/{open_time}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Decision
+         * @description Traza completa («Reflejo»): velas, features, modelo, agentes, coordinación, riesgo y orden.
+         */
+        get: operations["decision_api_decisiones__open_time__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/operaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operaciones */
+        get: operations["operaciones_api_operaciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/metricas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Metricas
+         * @description Métricas del paper (con costos) y del backtest/prueba sellada (docs/MODELO.md).
+         */
+        get: operations["metricas_api_metricas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/errores": {
         parameters: {
             query?: never;
@@ -75,15 +155,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/patrimonio": {
+    "/api/bitacora": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Patrimonio */
-        get: operations["patrimonio_api_patrimonio_get"];
+        /** Bitacora */
+        get: operations["bitacora_api_bitacora_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -92,15 +172,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/velas": {
+    "/api/bitacora/verificar": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Velas */
-        get: operations["velas_api_velas_get"];
+        /** Bitacora Verificar */
+        get: operations["bitacora_verificar_api_bitacora_verificar_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -109,15 +189,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ordenes": {
+    "/api/bitacora/exportar": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Ordenes */
-        get: operations["ordenes_api_ordenes_get"];
+        /** Bitacora Exportar */
+        get: operations["bitacora_exportar_api_bitacora_exportar_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -135,7 +215,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ciclo */
+        /**
+         * Ciclo
+         * @description Ciclo manual (en replay avanza UNA vela histórica cerrada).
+         */
         post: operations["ciclo_api_ciclo_post"];
         delete?: never;
         options?: never;
@@ -152,7 +235,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Control */
+        /**
+         * Control
+         * @description Controles humanos: pausar / reanudar / kill_switch / rearmar. Todos exigen confirmar=true.
+         */
         post: operations["control_api_control_post"];
         delete?: never;
         options?: never;
@@ -160,17 +246,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/llm": {
+    "/api/modo": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Llm Info */
-        get: operations["llm_info_api_llm_get"];
+        get?: never;
         put?: never;
-        post?: never;
+        /**
+         * Modo
+         * @description Solo se acepta 'paper'. Cualquier otro modo (real, live…) se rechaza con 403 y queda registrado.
+         */
+        post: operations["modo_api_modo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/paper/ordenes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Orden Paper
+         * @description Entrada Paper manual con bracket. Valida símbolo, lado, cantidad (paso), tick, SL/TP coherentes y riesgo.
+         */
+        post: operations["orden_paper_api_paper_ordenes_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -181,20 +290,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentesEstado */
+        AgentesEstado: {
+            /** Activos */
+            activos: boolean;
+            /** Llm */
+            llm: string | null;
+            /** Pesos */
+            pesos: {
+                [key: string]: number;
+            };
+            /** Auditoria */
+            auditoria: {
+                [key: string]: number[];
+            };
+        };
         /** Cartera */
         Cartera: {
-            /** Efectivo Usdt */
-            efectivo_usdt: number;
-            /** Btc */
-            btc: number;
-            /** Precio Ref */
-            precio_ref: number | null;
-            /** Patrimonio Usdt */
-            patrimonio_usdt: number | null;
+            /** Efectivo */
+            efectivo: number;
+            /** Patrimonio */
+            patrimonio: number | null;
             /** Capital Inicial */
             capital_inicial: number;
-            /** Rendimiento Pct */
-            rendimiento_pct: number | null;
+            /** Pico */
+            pico: number;
+            /** Racha Perdidas */
+            racha_perdidas: number;
         };
         /** Control */
         Control: {
@@ -202,57 +324,42 @@ export interface components {
              * Accion
              * @enum {string}
              */
-            accion: "iniciar" | "pausar" | "detener";
+            accion: "pausar" | "reanudar" | "kill_switch" | "rearmar";
             /**
              * Confirmar
              * @default false
              */
             confirmar: boolean;
         };
-        /** Decision */
-        Decision: {
+        /** DecisionDetalle */
+        DecisionDetalle: {
             /** Open Time */
             open_time: number;
-            /** Fecha Vela */
-            fecha_vela: string;
-            /** Creado */
-            creado: string;
-            /** Estrategia */
-            estrategia: string;
-            /** Cierre */
-            cierre: number;
-            /** Pronostico */
-            pronostico: number;
-            /** Umbral */
-            umbral: number;
-            /** Senal Modelo */
-            senal_modelo: string;
-            /** Distancia Sma20 */
-            distancia_sma20: number;
-            /** Volatilidad 20 */
-            volatilidad_20: number;
-            /** Propuesta */
-            propuesta: string;
-            /** Justificacion */
-            justificacion: string;
-            /** Llm Valido */
-            llm_valido: boolean;
-            /** Llm Latencia Ms */
-            llm_latencia_ms: number | null;
-            /** Llm Modelo */
-            llm_modelo: string | null;
-            /** Decision Final */
-            decision_final: string;
+            /** Fecha */
+            fecha: string;
+            /** Accion */
+            accion: string;
             /** Motivo */
             motivo: string;
-            /** Rechazada */
-            rechazada: boolean;
-            /** Reglas */
-            reglas: string;
-            /** Modelo Version */
-            modelo_version: string;
-            /** Provisional */
-            provisional: boolean;
+            /** Bitacora Seq */
+            bitacora_seq: number | null;
+            /** Traza */
+            traza: {
+                [key: string]: unknown;
+            };
+        };
+        /** DecisionResumen */
+        DecisionResumen: {
+            /** Open Time */
+            open_time: number;
+            /** Fecha */
+            fecha: string;
+            /** Accion */
+            accion: string;
+            /** Motivo */
+            motivo: string;
+            /** Bitacora Seq */
+            bitacora_seq: number | null;
         };
         /** ErrorRegistrado */
         ErrorRegistrado: {
@@ -281,108 +388,285 @@ export interface components {
             modo_datos: "real" | "replay";
             /** Simbolo */
             simbolo: string;
-            /** Estado */
-            estado: string;
-            /** Motivo Estado */
-            motivo_estado: string;
+            /** Temporalidad */
+            temporalidad: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "activo" | "pausado" | "kill_switch";
+            /** Kill Switch */
+            kill_switch: boolean;
+            /** Pausado */
+            pausado: boolean;
             /** Ultima Vela */
             ultima_vela: string | null;
             /** Proxima Ejecucion */
             proxima_ejecucion: string | null;
             /** Replay Reloj */
             replay_reloj: string | null;
+            fuente: components["schemas"]["Fuente"];
             cartera: components["schemas"]["Cartera"];
-            riesgo: components["schemas"]["RiesgoResumen"];
-            modelo: components["schemas"]["ModeloInfo"];
-            /** Llm Modelo */
-            llm_modelo: string | null;
-            ultima_decision: components["schemas"]["Decision"] | null;
+            posicion: components["schemas"]["Posicion"] | null;
+            pendiente: components["schemas"]["Pendiente"] | null;
+            /** Riesgo */
+            riesgo: {
+                [key: string]: unknown;
+            };
+            /** Costos */
+            costos: {
+                [key: string]: unknown;
+            };
+            modelo: components["schemas"]["ModeloEstado"];
+            agentes: components["schemas"]["AgentesEstado"];
+            vela_en_curso: components["schemas"]["VelaEnCurso"] | null;
+        };
+        /** Fuente */
+        Fuente: {
+            /** Descripcion */
+            descripcion: string;
+            /** Estado */
+            estado: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** ModeloInfo */
-        ModeloInfo: {
+        /** Indicadores */
+        Indicadores: {
+            /** Sma20 */
+            sma20: (number | null)[];
+            /** Sma50 */
+            sma50: (number | null)[];
+            /** Bb Inf */
+            bb_inf: (number | null)[];
+            /** Bb Sup */
+            bb_sup: (number | null)[];
+            /** Vwap20 */
+            vwap20: (number | null)[];
+            /** Rsi14 */
+            rsi14: (number | null)[];
+            /** Macd */
+            macd: (number | null)[];
+            /** Macd Senal */
+            macd_senal: (number | null)[];
+            /** Macd Hist */
+            macd_hist: (number | null)[];
+        };
+        /** Metricas */
+        Metricas: {
+            paper: components["schemas"]["MetricasPaper"];
+            /** Backtest */
+            backtest: {
+                [key: string]: unknown;
+            } | null;
+            /** Curva */
+            curva: [
+                number,
+                number
+            ][];
+        };
+        /** MetricasPaper */
+        MetricasPaper: {
+            /** Escenario Costos */
+            escenario_costos: string;
+            /** Operaciones */
+            operaciones: number;
+            /** Ganadoras */
+            ganadoras: number;
+            /** Win Rate */
+            win_rate: number | null;
+            /** Wilson Inf */
+            wilson_inf: number;
+            /** Wilson Sup */
+            wilson_sup: number;
+            /** Expectativa Usdt */
+            expectativa_usdt: number | null;
+            /** Expectativa R */
+            expectativa_r: number | null;
+            /** Profit Factor */
+            profit_factor: number | null;
+            /** Rr Neto */
+            rr_neto: number | null;
+            /** Acierto Equilibrio */
+            acierto_equilibrio: number | null;
+            /** Drawdown Max */
+            drawdown_max: number;
+            /** Sharpe */
+            sharpe: number | null;
+            /** Rendimiento Neto */
+            rendimiento_neto: number | null;
+            /** Comisiones Totales */
+            comisiones_totales: number;
+        };
+        /** ModeloEstado */
+        ModeloEstado: {
             /** Nombre */
             nombre: string;
             /** Version */
             version: string;
-            /** Delta */
-            delta: number;
-            /** Provisional */
-            provisional: boolean;
+            /** Usable */
+            usable: boolean;
+            /** Umbral */
+            umbral: number | null;
         };
-        /** Orden */
-        Orden: {
-            /** Id */
-            id: number;
+        /** OperacionCerrada */
+        OperacionCerrada: {
+            /** Clave */
+            clave: string;
             /** Lado */
             lado: string;
-            /** Estado */
-            estado: string;
-            /** Creada */
-            creada: string;
-            /** Ejecutar Open Time */
-            ejecutar_open_time: number;
-            /** Precio */
-            precio: number | null;
-            /** Cantidad Btc */
-            cantidad_btc: number | null;
-            /** Monto Usdt */
-            monto_usdt: number | null;
-            /** Costo Usdt */
-            costo_usdt: number | null;
-            /** Motivo */
-            motivo: string | null;
+            /** Cantidad */
+            cantidad: number;
+            /** Entrada Open Time */
+            entrada_open_time: number;
+            /** Salida Open Time */
+            salida_open_time: number;
+            /** Precio Entrada */
+            precio_entrada: number;
+            /** Precio Salida */
+            precio_salida: number;
+            /** Sl */
+            sl: number;
+            /** Tp */
+            tp: number;
+            /** Comisiones */
+            comisiones: number;
+            /** Pnl Neto */
+            pnl_neto: number;
+            /** Riesgo Inicial */
+            riesgo_inicial: number;
+            /** Motivo Salida */
+            motivo_salida: string;
+            /** R */
+            r: number;
         };
-        /** PuntoPatrimonio */
-        PuntoPatrimonio: {
-            /** Fecha */
-            fecha: string;
-            /** Patrimonio */
-            patrimonio: number;
-            /** Efectivo */
-            efectivo: number;
-            /** Btc */
-            btc: number;
-            /** Precio Cierre */
-            precio_cierre: number;
+        /**
+         * OrdenManual
+         * @description Entrada Paper manual (humana). Pasa por la MISMA validación y el MISMO riesgo que las del agente.
+         */
+        OrdenManual: {
+            /**
+             * Simbolo
+             * @example BTCUSDT
+             */
+            simbolo: string;
+            /**
+             * Lado
+             * @example LARGO
+             */
+            lado: string;
+            /**
+             * Tipo
+             * @default mercado
+             * @enum {string}
+             */
+            tipo: "mercado" | "limite";
+            /** Cantidad */
+            cantidad: number;
+            /** Sl */
+            sl: number;
+            /** Tp */
+            tp: number;
+            /** Precio Limite */
+            precio_limite?: number | null;
         };
-        /** RespuestaCiclo */
-        RespuestaCiclo: {
+        /** Pendiente */
+        Pendiente: {
+            /** Clave */
+            clave: string;
+            /** Lado */
+            lado: string;
+            /** Tipo */
+            tipo: string;
+            /** Cantidad */
+            cantidad: number;
+            /** Sl */
+            sl: number;
+            /** Tp */
+            tp: number;
+            /** Precio Referencia */
+            precio_referencia: number;
+            /** Precio Limite */
+            precio_limite: number | null;
+            /** Expiracion Velas */
+            expiracion_velas: number;
+        };
+        /** Posicion */
+        Posicion: {
+            /** Clave */
+            clave: string;
+            /** Lado */
+            lado: string;
+            /** Cantidad */
+            cantidad: number;
+            /** Precio Entrada */
+            precio_entrada: number;
+            /** Comision Entrada */
+            comision_entrada: number;
+            /** Sl */
+            sl: number;
+            /** Tp */
+            tp: number;
+            /** Abierta Open Time */
+            abierta_open_time: number;
+            /** Horizonte Velas */
+            horizonte_velas: number;
+            /** Velas */
+            velas: number;
+        };
+        /** RegistroBitacora */
+        RegistroBitacora: {
+            /** Seq */
+            seq: number;
+            /** Ts */
+            ts: string;
+            /** Tipo */
+            tipo: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Prev Hash */
+            prev_hash: string;
+            /** Hash */
+            hash: string;
+        };
+        /** RespuestaSimple */
+        RespuestaSimple: {
             /** Ok */
             ok: boolean;
             /** Mensaje */
             mensaje: string;
-            /** Fecha Vela */
-            fecha_vela: string | null;
-            /** Duplicado */
-            duplicado: boolean;
-            decision: components["schemas"]["Decision"] | null;
+            /** Estado */
+            estado?: string | null;
         };
-        /** RespuestaControl */
-        RespuestaControl: {
+        /** RespuestaVelas */
+        RespuestaVelas: {
+            /** Velas */
+            velas: components["schemas"]["VelaGrafico"][];
+            indicadores: components["schemas"]["Indicadores"];
+            en_curso: components["schemas"]["VelaEnCurso"] | null;
+            /** Nota */
+            nota: string;
+        };
+        /** Salud */
+        Salud: {
             /** Estado */
             estado: string;
-            /** Mensaje */
-            mensaje: string;
+            /**
+             * Modo
+             * @constant
+             */
+            modo: "PAPER";
+            /** Version */
+            version: string;
         };
-        /** RiesgoResumen */
-        RiesgoResumen: {
-            /** Max Exposicion Pct */
-            max_exposicion_pct: number;
-            /** Perdida Diaria Max Pct */
-            perdida_diaria_max_pct: number;
-            /** Antiguedad Max Dato Horas */
-            antiguedad_max_dato_horas: number;
-            /** Costo Por Operacion */
-            costo_por_operacion: number;
-            /** Stop Policy */
-            stop_policy: string;
-            /** Fallos Consecutivos */
-            fallos_consecutivos: number;
+        /** SolicitudModo */
+        SolicitudModo: {
+            /** Modo */
+            modo: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -397,8 +681,8 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
-        /** VelaApi */
-        VelaApi: {
+        /** VelaEnCurso */
+        VelaEnCurso: {
             /** Fecha */
             fecha: string;
             /** Open */
@@ -409,6 +693,38 @@ export interface components {
             low: number;
             /** Close */
             close: number;
+            /** En Curso */
+            en_curso: boolean;
+        };
+        /** VelaGrafico */
+        VelaGrafico: {
+            /** T */
+            t: number;
+            /** Fecha */
+            fecha: string;
+            /** Open */
+            open: number;
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+            /** Close */
+            close: number;
+            /** Volume */
+            volume: number;
+        };
+        /** VerificacionBitacora */
+        VerificacionBitacora: {
+            /** Ok */
+            ok: boolean;
+            /** Registros */
+            registros: number;
+            /** Primer Error */
+            primer_error: number | null;
+            /** Detalle */
+            detalle: string;
+            /** Ultimo Hash */
+            ultimo_hash: string;
         };
     };
     responses: never;
@@ -434,9 +750,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["Salud"];
                 };
             };
         };
@@ -461,7 +775,7 @@ export interface operations {
             };
         };
     };
-    decisiones_api_decisiones_get: {
+    velas_api_velas_get: {
         parameters: {
             query?: {
                 limite?: number;
@@ -478,7 +792,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Decision"][];
+                    "application/json": components["schemas"]["RespuestaVelas"];
                 };
             };
             /** @description Validation Error */
@@ -488,6 +802,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decisiones_api_decisiones_get: {
+        parameters: {
+            query?: {
+                limite?: number;
+                solo_candidatas?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionResumen"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decision_api_decisiones__open_time__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                open_time: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionDetalle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    operaciones_api_operaciones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperacionCerrada"][];
+                };
+            };
+        };
+    };
+    metricas_api_metricas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Metricas"];
                 };
             };
         };
@@ -523,7 +940,40 @@ export interface operations {
             };
         };
     };
-    patrimonio_api_patrimonio_get: {
+    bitacora_api_bitacora_get: {
+        parameters: {
+            query?: {
+                desde?: number;
+                limite?: number;
+                tipo?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroBitacora"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bitacora_verificar_api_bitacora_verificar_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -538,15 +988,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PuntoPatrimonio"][];
+                    "application/json": components["schemas"]["VerificacionBitacora"];
                 };
             };
         };
     };
-    velas_api_velas_get: {
+    bitacora_exportar_api_bitacora_exportar_get: {
         parameters: {
             query?: {
-                limite?: number;
+                formato?: "json" | "csv";
             };
             header?: never;
             path?: never;
@@ -560,38 +1010,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VelaApi"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ordenes_api_ordenes_get: {
-        parameters: {
-            query?: {
-                limite?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Orden"][];
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -620,7 +1039,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RespuestaCiclo"];
+                    "application/json": components["schemas"]["RespuestaSimple"];
                 };
             };
         };
@@ -644,7 +1063,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RespuestaControl"];
+                    "application/json": components["schemas"]["RespuestaSimple"];
                 };
             };
             /** @description Validation Error */
@@ -658,14 +1077,18 @@ export interface operations {
             };
         };
     };
-    llm_info_api_llm_get: {
+    modo_api_modo_post: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudModo"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -673,9 +1096,49 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RespuestaSimple"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orden_paper_api_paper_ordenes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrdenManual"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaSimple"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

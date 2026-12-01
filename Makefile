@@ -1,13 +1,20 @@
 # Atajos del proyecto.
 # Requisitos: Python >= 3.11 y Node 22 LTS (o >= 24.12). Node 23 NO es compatible con jsdom/vitest.
-.PHONY: help setup setup-backend setup-frontend test test-backend test-frontend lint lint-backend lint-frontend check-node dev-backend dev-frontend versions ml setup-ml replay demo-ollama demo-errors evaluar capturas openapi
+.PHONY: up help setup setup-backend setup-frontend test test-backend test-frontend lint lint-backend lint-frontend check-node dev-backend dev-frontend versions ml setup-ml replay demo-ollama demo-errors evaluar capturas openapi
 
 PYTHON ?= python3.12
 VENV   ?= .venv
 PY     := $(VENV)/bin/python
 NPM    ?= npm
 
+up:              ## UN comando: instala si falta, compila la UI y arranca TODO en http://127.0.0.1:8000 (replay sin internet ni claves)
+	@test -x $(PY) || $(MAKE) setup-backend
+	@test -d frontend/node_modules || $(MAKE) setup-frontend
+	cd frontend && $(NPM) run build-only
+	cd backend && ../$(PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
 help:
+	@echo "make up        -> TODO en un comando: http://127.0.0.1:8000 (modo replay, sin internet ni claves)"
 	@echo "make setup     -> crea .venv e instala dependencias backend + frontend"
 	@echo "make test      -> pruebas backend (pytest) + frontend (vitest)"
 	@echo "make lint      -> ruff + mypy en backend/, oxlint + eslint + vue-tsc en frontend/"
@@ -38,7 +45,7 @@ lint-frontend: check-node
 	cd frontend && $(NPM) run lint:check && $(NPM) run type-check
 
 dev-backend:
-	cd backend && ../$(PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+	cd backend && ../$(PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir app
 dev-frontend: check-node
 	cd frontend && $(NPM) run dev
 
