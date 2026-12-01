@@ -74,7 +74,7 @@ def test_ollama_caido_abstencion_respaldo_y_pausa_tras_fallos(tmp_path: Path) ->
     ]
     assert t and t[0]["voto"]["coordinacion"]["respaldo"] is True  # decisión determinista de respaldo
     assert s.orq.estado == "pausado"  # 3 decisiones seguidas sin LLM → pausa de nuevas entradas
-    assert {e["codigo"] for e in s.orq.db.q("SELECT codigo FROM errores")} >= {"ollama_no_disponible"}
+    assert {e["codigo"] for e in s.orq.db.q("SELECT codigo FROM errores")} >= {"llm_sin_respuesta_valida"}
 
 
 def test_reinicio_recupera_estado_sin_duplicar(tmp_path: Path) -> None:
@@ -232,3 +232,25 @@ def test_manipulacion_de_la_bitacora_en_disco_se_detecta(tmp_path: Path) -> None
     con.close()
     v = abrir(tmp_path / "replay.db").verificar()
     assert not v.ok and v.primer_error == 2
+
+
+def test_cada_decision_se_reconstruye_desde_la_bitacora(tmp_path: Path) -> None:
+    import importlib.util
+    import sys
+
+    ruta = Path(__file__).resolve().parents[2] / "scripts" / "reconstruir_decision.py"
+    spec = importlib.util.spec_from_file_location("reconstruir_decision", ruta)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["reconstruir_decision"] = mod
+    spec.loader.exec_module(mod)
+    s = servicio(tmp_path, LLMSimulado())
+    assert primera_entrada(s)
+    avanzar(s, 30)
+    ots = [d["open_time"] for d in s.orq.db.q("SELECT open_time FROM decisiones ORDER BY open_time")]
+    s.orq.db.close()
+    for ot in [ots[0], *ots[-5:]]:
+        r = mod.reconstruir(tmp_path / "replay.db", open_time=ot)
+        assert all(r["comprobaciones"].values()), r["comprobaciones"]
+    r = mod.reconstruir(tmp_path / "replay.db")  # última entrada enviada: agentes, riesgo, tamaño y orden presentes
+    assert r["decision"]["orden"] and r["decision"]["voto"]["agentes"]

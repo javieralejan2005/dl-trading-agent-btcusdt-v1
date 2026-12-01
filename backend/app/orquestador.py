@@ -430,7 +430,7 @@ class Orquestador:
             fallos_llm = int(self.db.get("fallos_llm", 0)) + 1
             self.db.set(fallos_llm=fallos_llm)
             self.db.error(
-                "ollama_no_disponible",
+                "llm_sin_respuesta_valida",
                 "Todos los agentes se abstuvieron por fallo del LLM: se aplicó la decisión determinista de respaldo.",
                 agentes[0].get("error") or "",
             )

@@ -70,7 +70,7 @@ def crear_servicio(aj: Ajustes, ruta_db: Path | None = None, llm: Any = "auto") 
     rsg = cargar_config_riesgo()
     costos = cargar_costos(aj.escenario_costos or None)
     cfg_ag = cargar_config_agentes()
-    ruta = ruta_db or (RAIZ / "data" / f"agente_{modo}_{est.temporalidad}.db")
+    ruta = ruta_db or (aj.ruta_db() if aj.db_path else RAIZ / "data" / f"agente_{modo}_{est.temporalidad}.db")
     almacen = Almacen(ruta, modo)
     cliente_llm = crear_llm(aj.ollama_host, aj.ollama_model, cfg_ag.timeout_s) if llm == "auto" else llm
     modelo = cargar_modelo(est.temporalidad)

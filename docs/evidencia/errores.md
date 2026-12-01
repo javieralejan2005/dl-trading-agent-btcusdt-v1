@@ -1,50 +1,50 @@
-# Evidencia: los 9 escenarios de error
+# Evidencia: los 9 escenarios de error (diseño final)
 
-Generado 2026-12-01T20:02:33+00:00 con `scripts/demo_errors.py` (esperas reales entre reintentos). Prueba automatizada: `backend/tests/test_nueve_escenarios.py`.
+Generado 2026-12-01T22:15:02+00:00 con `scripts/demo_errors.py --rapido`. Prueba automatizada: `backend/tests/test_nueve_escenarios.py`. Caída/reconexión del WebSocket: `backend/tests/test_orquestador_api.py::test_websocket_autenticacion_eventos_y_reconexion` y `frontend/src/__tests__/tiempoReal.spec.ts`.
 
 En todos los casos se verifica: mensaje útil, evento registrado y **ninguna operación indebida**.
 
-## 1. API de MEXC sin respuesta o con 429 — ✅ OK (18.05 s)
-- **Mensaje:** 429 transitorio: recuperado tras esperas [1.0, 2.0] s. Sin respuesta: «MEXC no respondió a tiempo (timeout). Se agotaron 4 reintentos (esperas [1.0, 2.0, 4.0, 8.0]). Se pausan nuevas decisiones; revisa tu conexión o el estado de MEXC y reanuda desde la UI. Nuevas decisiones PAUSADAS; reanuda desde la UI cuando se resuelva.»
+## 1. API de MEXC sin respuesta o con 429 — ✅ OK (0.01 s)
+- **Mensaje:** 429 transitorio recuperado tras [1.0, 2.0] s. Sin respuesta: «MEXC no respondió a tiempo (timeout). Se agotaron 4 reintentos (esperas [1.0, 2.0, 4.0, 8.0]). Se pausan nuevas decisiones; revisa tu conexión o el estado de MEXC y reanuda desde la UI. Nuevas entradas PAUSADAS; reanuda desde la UI cuando se resuelva.»
 - **Evento registrado:** api_no_disponible
-- **Operaciones:** órdenes/decisiones (0, 0); estado=pausado
+- **Operaciones:** entradas/operaciones (0, 0); estado=pausado
 
-## 2. Dato atrasado — ✅ OK (0.04 s)
-- **Mensaje:** La última vela cerrada (2025-02-28) tiene 40.0 h de antigüedad (máximo 36 h). No se decide con datos atrasados; revisa la fuente de datos.
+## 2. Dato atrasado — ✅ OK (0.76 s)
+- **Mensaje:** La última vela cerrada (2026-12-01) tiene 7.0 h de antigüedad (máximo 6 h). No se decide con datos atrasados; revisa la fuente de datos.
 - **Evento registrado:** dato_atrasado
-- **Operaciones:** órdenes/decisiones (0, 0)
+- **Operaciones:** entradas/operaciones (0, 0)
 
-## 3. Ollama detenido — ✅ OK (7.08 s)
-- **Mensaje:** Ollama no está disponible en http://127.0.0.1:9 (ConnectError). Inícialo con 'ollama serve'. (tras 3 reintentos: [1.0, 2.0, 4.0]) Nuevas decisiones PAUSADAS; reanuda desde la UI cuando se resuelva.
-- **Evento registrado:** ollama_no_disponible
-- **Operaciones:** órdenes/decisiones (0, 0); estado=pausado
+## 3. Ollama detenido — ✅ OK (1.06 s)
+- **Mensaje:** Agentes caídos → abstención y decisión determinista de respaldo (regla + riesgo) en cada candidata; tras 3 decisiones seguidas sin LLM se PAUSAN nuevas entradas. Error registrado: «Todos los agentes se abstuvieron por fallo del LLM…»
+- **Evento registrado:** llm_sin_respuesta_valida
+- **Operaciones:** entradas de respaldo 3 (todas con veto de riesgo aplicado); estado=pausado
 
-## 4. JSON inválido del LLM — ✅ OK (0.04 s)
-- **Mensaje:** JSON inválido del LLM tras reintentos: se mantiene por seguridad. → decisión final «mantener»
-- **Evento registrado:** json_invalido
-- **Operaciones:** órdenes 0 (ninguna)
+## 4. JSON inválido del LLM — ✅ OK (0.41 s)
+- **Mensaje:** Los 4 agentes: «JSON inválido: 1 validation error for SalidaAgente» → abstención; coordinador: respaldo determinista
+- **Evento registrado:** llm_sin_respuesta_valida
+- **Operaciones:** el texto «compra con apalancamiento» nunca llega a ejecutarse: la IA no puede ordenar
 
-## 5. Clave API incorrecta o ausente — ✅ OK (0.06 s)
+## 5. Clave API incorrecta o ausente — ✅ OK (0.16 s)
 - **Mensaje:** 401 «Falta la cabecera X-API-Key. Inicia sesión en la UI con la clave del servidor.» / 403 «Clave incorrecta. Verifica la clave e inténtalo de nuevo.»
 - **Evento registrado:** auth_ausente, auth_incorrecta
 - **Operaciones:** decisiones tras los intentos: 0 (el ciclo no se ejecutó)
 
-## 6. Saldo insuficiente — ✅ OK (0.02 s)
-- **Mensaje:** Riesgo: «El LLM propuso comprar pero la señal del modelo no es de compra (ŷ ≤ δ).». Ejecución: «Saldo insuficiente al ejecutar: 0.50 USDT no cubren el mínimo (1e-06 BTC / 1 USDT).»
+## 6. Saldo insuficiente — ✅ OK (0.4 s)
+- **Mensaje:** Riesgo/tamaño: «0 operaciones previas < 30: riesgo fijo 0.5 %. Tamaño por debajo del mínimo del par (1 USDT).». Ejecución forzada: «Saldo insuficiente o tamaño mínimo: costo 610.72 > efectivo 0.50.»
 - **Evento registrado:** saldo_insuficiente
-- **Operaciones:** cartera (0.5, 0.0) sin cambios; órdenes ejecutadas 0
+- **Operaciones:** efectivo 0.5 sin cambios; posiciones 0
 
-## 7. Evento duplicado — ✅ OK (0.01 s)
-- **Mensaje:** La vela 2024-12-31 ya fue procesada; no se duplica.
+## 7. Evento duplicado — ✅ OK (0.42 s)
+- **Mensaje:** La vela 2025-06-10T04:00+00:00 ya fue procesada; no se duplica.
 - **Evento registrado:** evento_duplicado
-- **Operaciones:** órdenes/decisiones (0, 1) → (0, 1)
+- **Operaciones:** entradas/operaciones (1, 0) → (1, 0)
 
-## 8. Reinicio del backend — ✅ OK (0.04 s)
-- **Mensaje:** Tras reiniciar: «La vela 2025-01-05 ya fue procesada; no se duplica.»
-- **Evento registrado:** evento_duplicado
-- **Operaciones:** cartera/órdenes/decisiones antes ((0.009499270003288984, 0.528587), (1, 6)) = después ((0.009499270003288984, 0.528587), (1, 6))
+## 8. Reinicio del backend — ✅ OK (0.53 s)
+- **Mensaje:** Tras reiniciar: «La vela 2025-06-11T00:00+00:00 ya fue procesada; no se duplica.»
+- **Evento registrado:** evento_duplicado; bitácora íntegra: Cadena íntegra: 63 registros.
+- **Operaciones:** broker idéntico: True; entradas/operaciones (1, 0) = (1, 0)
 
-## 9. Botón Detener — ✅ OK (0.04 s)
-- **Mensaje:** Sin confirmar: 400 «Confirma la acción 'detener' (confirmar=true).». Confirmado: «Agente detenido. 1 orden(es) pendiente(s) cancelada(s). La posición se mantiene (stop_policy=hold).» · siguiente ciclo: «Agente detenido: se liquidaron pendientes y se valoró la cartera, sin nuevas decisiones.»
-- **Evento registrado:** estado_agente.estado=detenido · motivo «Detenido por el usuario (stop_policy=hold)»
-- **Operaciones:** decisiones 3 → 3; órdenes pendientes 0
+## 9. Botón Detener (kill switch) — ✅ OK (3.25 s)
+- **Mensaje:** Sin confirmar: 400 «Confirma la acción 'kill_switch' (confirmar=true).». Confirmado: «Kill switch ACTIVADO: entradas bloqueadas. Solo se rearma con una acción humana.»
+- **Evento registrado:** bitácora 'control' #1; candidatas vetadas por kill switch: 35
+- **Operaciones:** entradas enviadas tras Detener: 0; estado=kill_switch (solo se rearma con acción humana)

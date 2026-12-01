@@ -2,38 +2,38 @@
   {
     "n": 1,
     "nombre": "API de MEXC sin respuesta o con 429",
-    "mensaje": "429 transitorio: recuperado tras esperas [1.0, 2.0] s. Sin respuesta: «MEXC no respondió a tiempo (timeout). Se agotaron 4 reintentos (esperas [1.0, 2.0, 4.0, 8.0]). Se pausan nuevas decisiones; revisa tu conexión o el estado de MEXC y reanuda desde la UI. Nuevas decisiones PAUSADAS; reanuda desde la UI cuando se resuelva.»",
+    "mensaje": "429 transitorio recuperado tras [1.0, 2.0] s. Sin respuesta: «MEXC no respondió a tiempo (timeout). Se agotaron 4 reintentos (esperas [1.0, 2.0, 4.0, 8.0]). Se pausan nuevas decisiones; revisa tu conexión o el estado de MEXC y reanuda desde la UI. Nuevas entradas PAUSADAS; reanuda desde la UI cuando se resuelva.»",
     "evento": "api_no_disponible",
-    "operaciones": "órdenes/decisiones (0, 0); estado=pausado",
+    "operaciones": "entradas/operaciones (0, 0); estado=pausado",
     "ok": true,
-    "segundos": 18.05
+    "segundos": 0.01
   },
   {
     "n": 2,
     "nombre": "Dato atrasado",
-    "mensaje": "La última vela cerrada (2025-02-28) tiene 40.0 h de antigüedad (máximo 36 h). No se decide con datos atrasados; revisa la fuente de datos.",
+    "mensaje": "La última vela cerrada (2026-12-01) tiene 7.0 h de antigüedad (máximo 6 h). No se decide con datos atrasados; revisa la fuente de datos.",
     "evento": "dato_atrasado",
-    "operaciones": "órdenes/decisiones (0, 0)",
+    "operaciones": "entradas/operaciones (0, 0)",
     "ok": true,
-    "segundos": 0.04
+    "segundos": 0.76
   },
   {
     "n": 3,
     "nombre": "Ollama detenido",
-    "mensaje": "Ollama no está disponible en http://127.0.0.1:9 (ConnectError). Inícialo con 'ollama serve'. (tras 3 reintentos: [1.0, 2.0, 4.0]) Nuevas decisiones PAUSADAS; reanuda desde la UI cuando se resuelva.",
-    "evento": "ollama_no_disponible",
-    "operaciones": "órdenes/decisiones (0, 0); estado=pausado",
+    "mensaje": "Agentes caídos → abstención y decisión determinista de respaldo (regla + riesgo) en cada candidata; tras 3 decisiones seguidas sin LLM se PAUSAN nuevas entradas. Error registrado: «Todos los agentes se abstuvieron por fallo del LLM…»",
+    "evento": "llm_sin_respuesta_valida",
+    "operaciones": "entradas de respaldo 3 (todas con veto de riesgo aplicado); estado=pausado",
     "ok": true,
-    "segundos": 7.08
+    "segundos": 1.06
   },
   {
     "n": 4,
     "nombre": "JSON inválido del LLM",
-    "mensaje": "JSON inválido del LLM tras reintentos: se mantiene por seguridad. → decisión final «mantener»",
-    "evento": "json_invalido",
-    "operaciones": "órdenes 0 (ninguna)",
+    "mensaje": "Los 4 agentes: «JSON inválido: 1 validation error for SalidaAgente» → abstención; coordinador: respaldo determinista",
+    "evento": "llm_sin_respuesta_valida",
+    "operaciones": "el texto «compra con apalancamiento» nunca llega a ejecutarse: la IA no puede ordenar",
     "ok": true,
-    "segundos": 0.04
+    "segundos": 0.41
   },
   {
     "n": 5,
@@ -42,42 +42,56 @@
     "evento": "auth_ausente, auth_incorrecta",
     "operaciones": "decisiones tras los intentos: 0 (el ciclo no se ejecutó)",
     "ok": true,
-    "segundos": 0.06
+    "segundos": 0.16
   },
   {
     "n": 6,
     "nombre": "Saldo insuficiente",
-    "mensaje": "Riesgo: «El LLM propuso comprar pero la señal del modelo no es de compra (ŷ ≤ δ).». Ejecución: «Saldo insuficiente al ejecutar: 0.50 USDT no cubren el mínimo (1e-06 BTC / 1 USDT).»",
+    "mensaje": "Riesgo/tamaño: «0 operaciones previas < 30: riesgo fijo 0.5 %. Tamaño por debajo del mínimo del par (1 USDT).». Ejecución forzada: «Saldo insuficiente o tamaño mínimo: costo 610.72 > efectivo 0.50.»",
     "evento": "saldo_insuficiente",
-    "operaciones": "cartera (0.5, 0.0) sin cambios; órdenes ejecutadas 0",
+    "operaciones": "efectivo 0.5 sin cambios; posiciones 0",
     "ok": true,
-    "segundos": 0.02
+    "segundos": 0.4
   },
   {
     "n": 7,
     "nombre": "Evento duplicado",
-    "mensaje": "La vela 2024-12-31 ya fue procesada; no se duplica.",
+    "mensaje": "La vela 2025-06-10T04:00+00:00 ya fue procesada; no se duplica.",
     "evento": "evento_duplicado",
-    "operaciones": "órdenes/decisiones (0, 1) → (0, 1)",
+    "operaciones": "entradas/operaciones (1, 0) → (1, 0)",
     "ok": true,
-    "segundos": 0.01
+    "segundos": 0.42
   },
   {
     "n": 8,
     "nombre": "Reinicio del backend",
-    "mensaje": "Tras reiniciar: «La vela 2025-01-05 ya fue procesada; no se duplica.»",
-    "evento": "evento_duplicado",
-    "operaciones": "cartera/órdenes/decisiones antes ((0.009499270003288984, 0.528587), (1, 6)) = después ((0.009499270003288984, 0.528587), (1, 6))",
+    "mensaje": "Tras reiniciar: «La vela 2025-06-11T00:00+00:00 ya fue procesada; no se duplica.»",
+    "evento": "evento_duplicado; bitácora íntegra: Cadena íntegra: 63 registros.",
+    "operaciones": "broker idéntico: True; entradas/operaciones (1, 0) = (1, 0)",
     "ok": true,
-    "segundos": 0.04
+    "segundos": 0.53
   },
   {
     "n": 9,
-    "nombre": "Botón Detener",
-    "mensaje": "Sin confirmar: 400 «Confirma la acción 'detener' (confirmar=true).». Confirmado: «Agente detenido. 1 orden(es) pendiente(s) cancelada(s). La posición se mantiene (stop_policy=hold).» · siguiente ciclo: «Agente detenido: se liquidaron pendientes y se valoró la cartera, sin nuevas decisiones.»",
-    "evento": "estado_agente.estado=detenido · motivo «Detenido por el usuario (stop_policy=hold)»",
-    "operaciones": "decisiones 3 → 3; órdenes pendientes 0",
-    "ok": true,
-    "segundos": 0.04
+    "nombre": "Botón Detener (kill switch)",
+    "mensaje": "Sin confirmar: 400 «Confirma la acción 'kill_switch' (confirmar=true).». Confirmado: «Kill switch ACTIVADO: entradas bloqueadas. Solo se rearma con una acción humana.»",
+    "evento": "bitácora 'control' #1; candidatas vetadas por kill switch: 35",
+    "operaciones": "entradas enviadas tras Detener: 0; estado=kill_switch (solo se rearma con acción humana)",
+    "ok": [
+      {
+        "seq": 1,
+        "ts": "2026-12-01T22:14:58.923+00:00",
+        "tipo": "control",
+        "payload": {
+          "accion": "kill_switch",
+          "estado": "kill_switch",
+          "mensaje": "Kill switch ACTIVADO: entradas bloqueadas. Solo se rearma con una acción humana.",
+          "origen": "humano"
+        },
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "hash": "512d3cc15ac62595d932b8503ce82a1ac15ec9eef78d582d071a461611e092c6"
+      }
+    ],
+    "segundos": 3.25
   }
 ]

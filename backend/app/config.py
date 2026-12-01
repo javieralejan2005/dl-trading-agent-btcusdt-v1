@@ -33,7 +33,7 @@ class Ajustes(BaseSettings):
     mexc_base_url: str = "https://api.mexc.com"
     symbol: str = "BTCUSDT"
     interval: str = "1d"
-    db_path: str = "data/agent.db"
+    db_path: str = ""  # vacío → data/agente_<modo>_<temporalidad>.db (un archivo por modo)
     run_mode: Literal["real", "replay"] = "replay"  # por defecto simulado y sin internet
     scheduler_activo: bool = True
     temporalidad: Literal["1h", "4h", "1d"] = "4h"
