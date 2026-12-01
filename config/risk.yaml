@@ -1,17 +1,22 @@
-# Controles de riesgo DETERMINISTAS. El LLM no puede leer ni modificar este archivo.
-# Definir estos valores ANTES de la prueba y no cambiarlos después de ver resultados.
-capital_inicial: 50000        # USDT
-costo_por_operacion: 0.0      # fracción; MEXC spot tiene 0 % de comisión (configurable)
+# Controles de riesgo DETERMINISTAS (veto vinculante). El LLM no puede leer ni modificar este archivo.
+# Definidos ANTES de la prueba y no se cambian después de ver resultados (docs/ESTRATEGIA.md §5-§6).
+capital_inicial: 50000          # USDT
 apalancamiento: false
-ventas_en_corto: false
-max_exposicion_pct: 100       # % máximo del patrimonio en BTC
-perdida_diaria_max_pct: 5     # al alcanzarla se bloquean nuevas órdenes
-antiguedad_max_dato_horas: 36 # dato más viejo que esto => no decidir
-stop_policy: hold             # hold | liquidate  (qué ocurre al pulsar Detener)
-deslizamiento_supuesto_pct: 0 # documentar el supuesto si se cambia
-# El LLM solo puede ser igual o MÁS conservador que el modelo: no puede comprar si la señal del modelo no es de compra.
-llm_puede_contradecir_compra: false
-# Reglas del par en MEXC (exchangeInfo BTCUSDT, consultado el 2026-12-01): baseSizePrecision 0.000001, mínimo 1 USDT.
-tamano_minimo_btc: 0.000001
-precision_btc: 6
-monto_minimo_usdt: 1.0
+ventas_en_corto: false          # MEXC spot no admite short (docs/ESTRATEGIA.md §7)
+max_exposicion_pct: 100         # notional máximo en % del patrimonio (sin apalancamiento)
+posiciones_max: 1
+riesgo_fijo_pct: 0.5            # % del patrimonio arriesgado por operación antes de usar Kelly
+kelly_fraccion: 0.5             # Kelly fraccional (<= 1/2)
+kelly_min_operaciones: 30       # operaciones cerradas previas antes de usar Kelly
+riesgo_max_pct: 2.0             # tope de riesgo por operación con Kelly
+perdida_diaria_max_pct: 5       # bloquea entradas el resto del día UTC
+drawdown_max_pct: 20            # pausa entradas hasta rearme humano
+racha_perdidas_max: 4           # pérdidas seguidas que activan una pausa
+pausa_racha_velas: 5
+antiguedad_max_velas: 1.5       # dato más viejo que 1.5 x duración de la vela => no decidir
+kill_switch_cierra_posiciones: false   # el kill switch bloquea entradas; las posiciones conservan su SL/TP
+# Reglas del par (exchangeInfo BTCUSDT, 2026-12-01)
+paso_cantidad: 0.000001         # baseSizePrecision
+tick_precio: 0.01               # quotePrecision = 2
+monto_minimo_usdt: 1.0          # quoteAmountPrecision
+monto_maximo_usdt: 4000000      # maxQuoteAmount
