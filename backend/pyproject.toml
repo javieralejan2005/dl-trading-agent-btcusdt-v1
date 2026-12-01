@@ -41,6 +41,8 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM"]
+# E501: la longitud la controla `ruff format`; solo quedan cadenas largas de mensajes
+ignore = ["E501"]
 # S101: assert es normal en pruebas
 per-file-ignores = { "tests/*" = ["S101"] }
 
