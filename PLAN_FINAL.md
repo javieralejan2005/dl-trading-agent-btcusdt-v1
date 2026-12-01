@@ -119,3 +119,11 @@ Estado: ✅ hecho con evidencia · 🟡 parcial · ⏳ pendiente.
 
 ## Reglas de cambio
 Todo cambio de alcance se anota aquí con fecha y motivo, y se actualizan `CLAUDE.md` y `docs/ARQUITECTURA.md`.
+
+## Estado al cierre (2026-12-01)
+Los 6 bloques están implementados y verificados (`make test` + `make lint` en verde; CI con build, pruebas, lint y auditoría
+de secretos). Estado por indicador, evidencia y lo que falta: **`docs/RUBRICA_CHECK.md`** (autoevaluación generada con
+`scripts/rubrica.py`). Lista de verificación con prueba por casilla: `docs/CHECKLIST_ENTREGA.md`. Hallazgos que cambian el plan:
+- 1d da solo 11 operaciones fuera de muestra → evaluación principal en **4h** (decisión f; números en `docs/ESTRATEGIA.md`).
+- El modelo no supera a la tasa base ni a las líneas base → la app opera en **«regla técnica + riesgo»** (`docs/MODELO.md`).
+- La API REST de MEXC ignora `endTime` sin `startTime`; su WebSocket es protobuf → REST con sondeo (`docs/ARQUITECTURA.md`).

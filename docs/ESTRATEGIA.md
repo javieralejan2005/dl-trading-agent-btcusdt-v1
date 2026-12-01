@@ -116,6 +116,13 @@ spread mediano 0.00002 % e impacto de una compra de 50,000 USDT en el libro de 0
   prueba). En paper real se mide el **deslizamiento real frente al supuesto** (precio de ejecución frente al cierre de *t*)
   y se publica.
 
+**Medición (2026-12-01):** sobre la prueba sellada (4h, 2025-06-01 → 2026-12-01, costos realistas, riesgo fijo), el backtest
+de `ml/entrenar.py` y el pipeline completo de la app (`scripts/comparar_llm.py`: orquestador + PaperBroker + bitácora) producen
+**las mismas 54 operaciones, expectativa −0.1326 R y rendimiento −3.57 %**: diferencia 0. En replay el deslizamiento real es,
+por construcción, igual al supuesto (se ejecuta a la apertura con el mismo modelo de costos); en paper en vivo cada ejecución
+registra `deslizamiento_real` (precio de ejecución frente al cierre de *t*) para compararlo con el supuesto (pendiente de medir
+durante varios días).
+
 ## 10. Métricas (todas con costos, en ambos escenarios)
 Win rate con **IC de Wilson 95 %**, expectativa por operación, profit factor, drawdown máximo, Sharpe (rendimientos diarios,
 anualizado √365), RR neto, acierto de equilibrio, número de operaciones y exposición. Aparecen en el backtest, en el paper
