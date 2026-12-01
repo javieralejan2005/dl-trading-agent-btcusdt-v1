@@ -9,3 +9,9 @@ perdida_diaria_max_pct: 5     # al alcanzarla se bloquean nuevas órdenes
 antiguedad_max_dato_horas: 36 # dato más viejo que esto => no decidir
 stop_policy: hold             # hold | liquidate  (qué ocurre al pulsar Detener)
 deslizamiento_supuesto_pct: 0 # documentar el supuesto si se cambia
+# El LLM solo puede ser igual o MÁS conservador que el modelo: no puede comprar si la señal del modelo no es de compra.
+llm_puede_contradecir_compra: false
+# Reglas del par en MEXC (exchangeInfo BTCUSDT, consultado el 2026-12-01): baseSizePrecision 0.000001, mínimo 1 USDT.
+tamano_minimo_btc: 0.000001
+precision_btc: 6
+monto_minimo_usdt: 1.0
