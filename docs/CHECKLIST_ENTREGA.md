@@ -1,0 +1,24 @@
+# Lista de verificación de la entrega
+
+Cada casilla está respaldada por una **prueba automatizada** (se ejecuta con `make test` y en GitHub Actions) o por una
+**evidencia reproducible**. Una casilla sin respaldo no se marca.
+
+| ☑ | Verificación | Prueba automatizada / evidencia |
+|---|---|---|
+| ☑ | **Las claves no aparecen en el repositorio ni en el navegador** | `scripts/auditar_secretos.sh`: árbol versionado, **todo el historial** (`git log -p --all`), `.env` nunca versionado y **bundle compilado** sin claves, sin URL de Ollama/MEXC y sin `VITE_*`. Corre en CI (job `secretos`). La clave de la UI vive solo en memoria (`frontend/src/__tests__/App.spec.ts` «la clave no se guarda en el navegador»); sin `import.meta.env.VITE_*` (`backend/tests/test_capas.py`) |
+| ☑ | **La app rechaza el endpoint real** | `backend/tests/test_orquestador_api.py::test_activar_modo_real_falla_y_se_registra` (403 + `errores` + bitácora `intento_prohibido`) y `::test_rutas_de_ordenes_reales_bloqueadas_y_registradas`; `backend/tests/test_broker.py` (solo `paper`; no existe adaptador real); `backend/tests/test_sin_ordenes_reales.py` (el cliente MEXC solo admite `GET /api/v3/klines`, sin firma ni claves) |
+| ☑ | **Ninguna decisión usa la vela en curso ni datos futuros** | `backend/tests/test_riesgo_estrategia.py::test_ninguna_decision_usa_la_vela_en_curso_ni_datos_futuros`; `backend/tests/test_indicadores.py::test_sin_mirar_al_futuro` y `backend/tests/test_ml.py::test_features_sin_fuga_de_datos_futuros` (alteran velas posteriores y comprueban que nada cambia en t); `backend/tests/test_mexc.py::test_pagina_hacia_atras_con_maximo_500_y_descarta_vela_abierta`; la vela en curso solo se muestra etiquetada (`/api/velas` y la UI) |
+| ☑ | **Toda operación tiene SL, TP y tamaño calculados ANTES de entrar (sin ellos se rechaza)** | `backend/tests/test_motor.py::test_entrada_sin_sl_tp_rechazada` y `::test_validacion_de_ordenes` (SL/TP incoherentes, paso, tick, monto, RR neto); `backend/tests/test_riesgo_estrategia.py::test_toda_operacion_tiene_sl_tp_y_tamano_previos`; validación de la orden manual: `backend/tests/test_orquestador_api.py::test_errores_uniformes_y_validacion_de_ordenes_manuales` |
+| ☑ | **Las métricas incluyen comisiones y deslizamiento** | `backend/tests/test_motor.py::test_mercado_en_apertura_siguiente_y_tp_maker` y `::test_acierto_de_equilibrio_con_costos`; `config/costos.yaml` (escenarios curso/realista, comisiones de `exchangeInfo`); `docs/MODELO.md` §6 y `docs/resultados.md` publican ambos escenarios y el acierto de equilibrio |
+| ☑ | **El modelo supera a una línea base fuera de muestra — o se reporta que NO, con evidencia** | Se reporta que **NO**: `docs/MODELO.md` (Brier skill score 0.18 % frente a la tasa base, ningún umbral útil por la curva de fiabilidad, prueba final sellada, bootstrap y permutación contra 1000 semillas al azar) y `ml/registro/246bf151fd.json`. La app opera en modo «regla técnica + riesgo» (`models/final/modelo_4h.json: usable=false`, aviso en la UI) |
+| ☑ | **La IA no puede enviar órdenes ni saltarse el riesgo** | `backend/tests/test_riesgo_estrategia.py::test_la_ia_solo_puede_vetar_no_ordenar_ni_cambiar_tamano`; `backend/tests/test_agentes.py::test_esquema_de_salida_estricto` (campos extra como «orden» rechazados) y `::test_los_agentes_no_reciben_nada_para_ordenar`; `backend/tests/test_capas.py::test_agentes_no_pueden_ordenar` (sin imports de broker/motor/orquestador/API); `backend/tests/test_orquestador_api.py::test_agentes_que_vetan_impiden_la_entrada_pero_no_ordenan` y `::test_kill_switch_bloquea_y_solo_se_rearma_con_accion_humana` |
+| ☑ | **Cada decisión se reconstruye desde la bitácora** | `scripts/reconstruir_decision.py` (verifica la cadena de hashes y recalcula hashes de velas, lectura y features); `backend/tests/test_orquestador_api.py::test_cada_decision_se_reconstruye_desde_la_bitacora`; manipulación detectada: `backend/tests/test_bitacora.py::test_manipulacion_directa_se_detecta` y `test_orquestador_api.py::test_manipulacion_de_la_bitacora_en_disco_se_detecta` |
+
+## Requisitos del protocolo que siguen aplicando
+| ☑ | Verificación | Prueba / evidencia |
+|---|---|---|
+| ☑ | ≥ 20 ciclos válidos | `test_orquestador_api.py::test_20_ciclos_validos_replay_con_bitacora_integra`; `docs/evidencia/replay_ciclos.md` (Ollama real) |
+| ☑ | 9 escenarios de error con evidencia | `backend/tests/test_nueve_escenarios.py`; `docs/evidencia/errores.md` (`scripts/demo_errors.py`) |
+| ☑ | Recuperación tras reinicio sin duplicar | `test_orquestador_api.py::test_reinicio_recupera_estado_sin_duplicar`; escenario 8 |
+| ☑ | Comparación sin LLM / con LLM / comprar y mantener (mismo periodo y costos) | `scripts/comparar_llm.py` → `docs/resultados.md`, `docs/resultados/comparacion_llm_realista.*` |
+| ☑ | Ollama realmente local | `docs/evidencia/ollama_local.md` (escucha solo en 127.0.0.1); `test_llm.py::test_rechaza_hosts_no_locales`, `::test_rechaza_modelos_cloud` |

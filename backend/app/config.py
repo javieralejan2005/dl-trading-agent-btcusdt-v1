@@ -31,8 +31,6 @@ class Ajustes(BaseSettings):
     ollama_host: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:3b"
     mexc_base_url: str = "https://api.mexc.com"
-    symbol: str = "BTCUSDT"
-    interval: str = "1d"
     db_path: str = ""  # vacío → data/agente_<modo>_<temporalidad>.db (un archivo por modo)
     run_mode: Literal["real", "replay"] = "replay"  # por defecto simulado y sin internet
     scheduler_activo: bool = True

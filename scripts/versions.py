@@ -13,13 +13,15 @@ RAIZ = Path(__file__).resolve().parent.parent
 PY = [  # (paquete pip, para qué se usa) — solo lo que el proyecto usa de verdad
     ("fastapi", "API del backend"), ("uvicorn", "Servidor ASGI"), ("pydantic", "Validación de datos y JSON del LLM"),
     ("pydantic-settings", "Configuración y secretos del servidor"), ("httpx", "Cliente HTTP (MEXC, Ollama)"),
-    ("numpy", "Variables y modelo (regresión lineal provisional)"), ("PyYAML", "Configuración de riesgo y agente"),
-    ("pytest", "Pruebas backend"), ("ruff", "Linter/formateador Python"), ("mypy", "Tipado estático Python"),
+    ("numpy", "Cálculo numérico (indicadores, features, métricas)"), ("PyYAML", "Configuración (estrategia, riesgo, costos, agentes)"),
+    ("scipy", "Filtros recursivos (EMA/Wilder) de los indicadores"), ("scikit-learn", "Modelos clásicos y calibración"),
+    ("joblib", "Artefacto del modelo"), ("torch", "LSTM (solo entrenamiento, extra [ml])"), ("matplotlib", "Figuras del informe (extra [ml])"),
+    ("ta", "Librería de referencia para fixtures de indicadores (solo desarrollo)"), ("pytest", "Pruebas backend"), ("ruff", "Linter/formateador Python"), ("mypy", "Tipado estático Python"),
 ]
 NODE = [  # (paquete npm, para qué se usa)
     ("vue", "Interfaz (Vue 3)"), ("typescript", "Tipado del frontend"), ("vite", "Build y servidor de desarrollo"),
     ("pinia", "Estado de la UI"), ("vitest", "Pruebas frontend"), ("eslint", "Linter JS/TS"), ("vue-tsc", "Chequeo de tipos Vue"),
-    ("openapi-typescript", "Tipos TS generados del OpenAPI"), ("@playwright/test", "Capturas de la UI"),
+    ("lightweight-charts", "Gráfico de velas e indicadores"), ("openapi-typescript", "Tipos TS generados del OpenAPI"), ("@playwright/test", "Capturas de la UI"),
 ]
 
 def cmd(args):

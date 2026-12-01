@@ -2,37 +2,65 @@
 
 [![CI](https://github.com/javieralejan2005/dl-trading-agent-btcusdt-v1/actions/workflows/ci.yml/badge.svg)](https://github.com/javieralejan2005/dl-trading-agent-btcusdt-v1/actions/workflows/ci.yml)
 
-> ⚠️ **Solo simulación (Paper).** No envía órdenes reales, no es asesoría financiera. Proyecto académico de Deep Learning para Finanzas.
+> [!WARNING]
+> **Solo simulación (Paper) con dinero virtual. No envía órdenes reales y NO es asesoría financiera.**
+> No existe ninguna ruta ni adaptador de órdenes reales (lo demuestran pruebas automatizadas). Proyecto académico de
+> Deep Learning para Finanzas. Los resultados son **honestos**: ni el modelo ni la regla superan de forma demostrable a las
+> líneas base fuera de muestra (ver [Resultados](#resultados)).
 
-_Estado: **v1 en desarrollo — Fase 1 de 10 completada** (esqueleto + CI). Ver [`PLAN_V1.md`](PLAN_V1.md)._
+Agente **solo long** sobre velas **cerradas** de BTC/USDT (4h; 1h y 1d soportadas) con datos públicos de **MEXC**:
+1. una **regla técnica con filtro de régimen** propone la entrada, con **SL/TP por ATR** y **tamaño** (riesgo fijo → Kelly ½ sobre la cota inferior de Wilson) calculados **antes** de entrar;
+2. un **modelo calibrado** estima P(TP antes que SL) y solo decide si supera a las líneas base;
+3. **4 agentes de IA** en Ollama local (técnico, riesgo, analista, sentimiento-*proxy*) **solo confirman, vetan o se abstienen**, y un coordinador determinista combina sus votos;
+4. el **riesgo determinista** tiene **veto vinculante** (kill switch, drawdown, pérdida diaria, racha, posiciones, antigüedad del dato);
+5. un **PaperBroker** ejecuta con el **mismo motor** que el backtest (bracket OCO, costos maker/taker + spread + deslizamiento);
+6. todo queda en una **bitácora inmutable con hash encadenado**, de la que se puede reconstruir cada decisión.
 
-## Objetivo de v1
-Un agente que observe velas diarias **cerradas** de BTC/USDT de **MEXC** (solo datos públicos), calcule las variables del modelo, obtenga un pronóstico, consulte un **LLM local (Ollama)** para proponer comprar/mantener/vender, aplique **controles de riesgo deterministas**, simule la ejecución en **Paper** y lo registre todo en SQLite, con una UI en **Vue 3 + TypeScript + Vite**.
+## Arranque en un comando (sin internet ni claves)
+```bash
+git clone https://github.com/javieralejan2005/dl-trading-agent-btcusdt-v1.git && cd dl-trading-agent-btcusdt-v1
+make up        # instala si falta, compila la UI y arranca TODO en http://127.0.0.1:8000
+```
+`make up` arranca en **modo REPLAY** con las velas históricas incluidas en `fixtures/ohlcv/` (sin internet) e imprime una
+**clave efímera** de demo para entrar a la UI. Si Ollama no está corriendo, los agentes se abstienen y se aplica la decisión
+determinista de respaldo. Requisitos: Python 3.12 (≥ 3.11), Node 22 LTS (≥ 22.18 o ≥ 24.12; **Node 23 no es compatible**) y `make`.
 
-**Nada de lo anterior está implementado todavía** salvo el esqueleto descrito abajo.
+### Con agentes de IA (Ollama local) y con datos reales
+```bash
+OLLAMA_HOST=127.0.0.1:11434 ollama serve      # otra terminal; escucha SOLO en loopback
+ollama pull qwen2.5:3b                         # ~1.9 GB, adecuado para 8 GB de RAM
+cp .env.example .env && chmod 600 .env         # pon AGENT_API_KEY (obligatoria en modo real) y RUN_MODE=real
+make up                                        # modo real: velas de MEXC en vivo; ejecución SIEMPRE Paper
+```
+Desarrollo con recarga: `make dev-backend` + `make dev-frontend` (Vite en :5173 con proxy de `/api` y `/ws`).
 
-## Qué existe hoy (Fase 1)
-| Componente | Estado |
-|---|---|
-| Backend FastAPI con `GET /api/salud` (responde `modo: PAPER`) | ✅ con prueba (pytest) |
-| Frontend Vue 3 + TS + Vite + Pinia con etiqueta **PAPER** fija | ✅ con prueba (vitest) |
-| Linters: ruff + mypy estricto (backend), oxlint + eslint + vue-tsc (frontend) | ✅ `make lint` en verde (local y CI) |
-| GitHub Actions (backend y frontend) | ✅ en verde en GitHub (lint + pruebas + build) |
-| Configuración de riesgo y agente (`config/*.yaml`) | Solo archivos de configuración; aún no se usan |
-
-## Arquitectura planeada
+## Arquitectura
 ```mermaid
 flowchart LR
-  UI[Vue 3 + TS + Vite] -->|API key| BE[Backend FastAPI]
-  BE --> MEXC[(MEXC datos públicos)]
-  BE --> M[Modelo predictivo]
-  BE --> OL[Ollama local]
-  BE --> R[Controles de riesgo]
-  R --> P[Motor Paper]
-  P --> DB[(SQLite)]
-  DB --> UI
+  NAV["Navegador · Vue 3 + TS<br/>(clave solo en memoria)"] -->|"REST /api + X-API-Key"| GW["Gateway FastAPI"]
+  NAV <-->|"WebSocket /ws<br/>reconexión + sondeo de respaldo"| GW
+  GW --> ORQ["Orquestador"]
+  ORQ -->|"velas cerradas"| MEXC[("MEXC REST público")]
+  ORQ --> EST["Regla técnica + indicadores"]
+  ORQ --> RK["Riesgo determinista<br/>(veto vinculante)"]
+  ORQ --> AG["4 agentes IA<br/>confirman / vetan"] --> OL["Ollama 127.0.0.1"]
+  ORQ --> PB["PaperBroker<br/>(motor compartido con backtest)"]
+  ORQ --> DB[("SQLite + bitácora<br/>hash encadenado")]
 ```
-Detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+Detalle de capas, **flujo de decisión** y flujos REST/WebSocket en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+
+## Documentación
+| Documento | Contenido |
+|---|---|
+| [`docs/ESTRATEGIA.md`](docs/ESTRATEGIA.md) | Tesis y régimen, entrada, long completo, por qué solo long, salidas y prioridad, ejecución, costos, tamaño |
+| [`docs/MODELO.md`](docs/MODELO.md) | Triple barrera, walk-forward con embargo, prueba sellada, 3 modelos, calibración, 3 líneas base, deriva |
+| [`docs/resultados.md`](docs/resultados.md) | Comparación sin LLM / con LLM / comprar y mantener y resumen del backtest |
+| [`docs/DEMO.md`](docs/DEMO.md) | Guion de la demo en vivo de 10 min (`make demo`) con una decisión trazada de punta a punta |
+| [`docs/CHECKLIST_ENTREGA.md`](docs/CHECKLIST_ENTREGA.md) | Lista de verificación con una prueba o evidencia por casilla |
+| [`docs/RUBRICA_CHECK.md`](docs/RUBRICA_CHECK.md) | Autoevaluación por indicador y puntaje |
+| [`docs/INFORME.md`](docs/INFORME.md) | Informe breve |
+| [`docs/evidencia/`](docs/evidencia) | 9 errores, ≥ 20 ciclos, Ollama local, ciclo real, auditoría de secretos |
+| [`PLAN_FINAL.md`](PLAN_FINAL.md) | Plan, decisiones de reconciliación rúbrica ↔ protocolo y matriz de indicadores |
 
 ## Tecnologías y versiones aplicadas
 <!-- VERSIONES:START -->
@@ -40,19 +68,24 @@ Detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 |---|---|---|
 | Python | 3.12.14 | Lenguaje del backend |
 | Node.js | 22.20.0 | Entorno del frontend |
-| Ollama | 0.40.16 | LLM local |
+| Ollama | 0.40.16 | LLM local (servidor) |
+| SQLite | 3.54.1 | Persistencia (módulo sqlite3 de Python) |
+| qwen2.5:3b | 357c53fb659c | Modelo del LLM (Ollama, Q4_K_M) |
 | fastapi | 0.163.2 | API del backend |
 | uvicorn | 0.54.0 | Servidor ASGI |
 | pydantic | 2.14.3 | Validación de datos y JSON del LLM |
-| sqlalchemy | no instalado | Persistencia (SQLite) |
-| apscheduler | no instalado | Ciclo programado |
+| pydantic-settings | 2.16.3 | Configuración y secretos del servidor |
 | httpx | 0.28.1 | Cliente HTTP (MEXC, Ollama) |
-| tensorflow | no instalado | Modelo predictivo (Keras) |
-| scikit-learn | no instalado | Escaladores / regresión lineal |
-| numpy | no instalado | Cálculo numérico |
-| pandas | no instalado | Datos |
+| numpy | 2.5.5 | Cálculo numérico (indicadores, features, métricas) |
+| PyYAML | 6.0.3 | Configuración (estrategia, riesgo, costos, agentes) |
+| scipy | 1.18.1 | Filtros recursivos (EMA/Wilder) de los indicadores |
+| scikit-learn | 1.9.1 | Modelos clásicos y calibración |
+| joblib | 1.6.0 | Artefacto del modelo |
+| torch | 2.15.0 | LSTM (solo entrenamiento, extra [ml]) |
+| matplotlib | 3.11.2 | Figuras del informe (extra [ml]) |
+| ta | 0.11.0 | Librería de referencia para fixtures de indicadores (solo desarrollo) |
 | pytest | 9.2.0 | Pruebas backend |
-| ruff | 0.17.5 | Linter Python |
+| ruff | 0.17.5 | Linter/formateador Python |
 | mypy | 2.4.1 | Tipado estático Python |
 | vue | 3.5.45 | Interfaz (Vue 3) |
 | typescript | 6.0.3 | Tipado del frontend |
@@ -61,37 +94,108 @@ Detalle en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 | vitest | 4.1.12 | Pruebas frontend |
 | eslint | 10.15.0 | Linter JS/TS |
 | vue-tsc | 3.3.14 | Chequeo de tipos Vue |
+| lightweight-charts | 5.3.0 | Gráfico de velas e indicadores |
+| openapi-typescript | 7.13.0 | Tipos TS generados del OpenAPI |
+| @playwright/test | 1.65.2 | Capturas de la UI |
 
 _Generado con `scripts/versions.py`._
 <!-- VERSIONES:END -->
 
-Las tecnologías marcadas como _no instalado_ están previstas para fases posteriores y aún no se usan.
+## API (resumen)
+| Método | Ruta | Auth | Descripción |
+|---|---|---|---|
+| GET | `/api/salud` | — | Vida y modo `PAPER` |
+| GET | `/api/estado` | X-API-Key | Agente, cartera, posición con bracket, riesgo, costos, modelo, agentes |
+| GET | `/api/velas` | X-API-Key | Velas cerradas + indicadores; vela en curso etiquetada (no decide) |
+| GET | `/api/decisiones`, `/api/decisiones/{open_time}` | X-API-Key | Decisiones y traza completa («Reflejo») |
+| GET | `/api/operaciones`, `/api/metricas`, `/api/errores` | X-API-Key | Operaciones cerradas, métricas con costos, errores |
+| GET | `/api/bitacora`, `/api/bitacora/verificar`, `/api/bitacora/exportar` | X-API-Key | Bitácora, verificación de la cadena, exportación JSON/CSV |
+| POST | `/api/ciclo` | X-API-Key | Ciclo manual (en replay avanza una vela) |
+| POST | `/api/control` | X-API-Key | pausar / reanudar / kill_switch / rearmar (con `confirmar=true`) |
+| POST | `/api/paper/ordenes` | X-API-Key | Entrada Paper manual validada (símbolo, lado, paso, tick, SL/TP, riesgo) |
+| POST | `/api/modo` | X-API-Key | Solo `paper`; cualquier otro → **403** registrado |
+| WS | `/ws` | 1.er mensaje `auth` | Eventos en tiempo real y latidos |
 
-## Requisitos
-- **Python 3.12** (mínimo 3.11)
-- **Node.js 22 LTS** (≥ 22.18, o ≥ 24.12). **Node 23 no es compatible** (jsdom/undici); `make check-node` lo detecta. Ver `frontend/.nvmrc`.
-- `make`
+Errores uniformes `{"error": {"codigo", "mensaje", "detalle"}}`. OpenAPI en `/docs`. Tabla completa en `docs/ARQUITECTURA.md`.
 
-## Instalación y ejecución (lo que funciona hoy)
-```bash
-make setup         # crea .venv e instala backend + frontend
-make test          # pytest + vitest
-make lint          # ruff + mypy + oxlint + eslint + vue-tsc
-make dev-backend   # API en http://127.0.0.1:8000  (GET /api/salud)
-make dev-frontend  # UI en http://localhost:5173 (proxy /api -> backend)
+## Configuración y seguridad
+| Archivo | Contenido |
+|---|---|
+| `.env` (no versionado) | `AGENT_API_KEY`, `RUN_MODE` (`replay`/`real`), `TEMPORALIDAD`, `OLLAMA_HOST` (solo loopback), `OLLAMA_MODEL`, `ESCENARIO_COSTOS` |
+| `config/estrategia.yaml` | Régimen, señal, SL 2 ATR, TP 3 ATR, H = 20 velas, tipo de entrada, ventana de indicadores |
+| `config/risk.yaml` | 50,000 USDT, sin apalancamiento ni cortos, riesgo fijo 0.5 % → Kelly ½ (≥ 30 ops), tope 2 %, pérdida diaria 5 %, DD 20 %, racha 4, kill switch, reglas del par |
+| `config/costos.yaml` | Escenarios **curso** (0 %) y **realista** (maker 0 %, taker 0.05 % según `exchangeInfo`; spread 0.005 %; deslizamiento 0.02 %) |
+| `config/agentes.yaml` | Pesos iniciales, piso 0.10, mínimo de 20 operaciones para ajustar, veto fuerte 0.85, tiempo máximo 45 s, titulares desactivados |
+| `prompts/*.md` | Prompts versionados (cabecera `version`; su SHA-256 se registra en cada decisión) |
+
+- Secretos solo en el servidor (`.env`); la UI guarda la clave **solo en memoria**; sin variables `VITE_*`.
+- Toda la API salvo `/api/salud` exige `X-API-Key` (`hmac.compare_digest`); 401/403 se registran sin guardar la clave.
+- Intentar activar el modo real o llamar rutas de órdenes reales devuelve **403** y queda en la bitácora.
+- Datos externos = datos: los agentes reciben JSON delimitado; el texto externo y el del LLM pasan por un filtro de inyección.
+
+## Uso de la UI
+| Acceso | Panel: velas + indicadores, Reflejo, métricas, bitácora |
+|---|---|
+| ![Acceso](docs/capturas/01_acceso.png) | ![Panel](docs/capturas/03_panel.png) |
+| **Clave incorrecta** | **Kill switch con confirmación** |
+| ![Clave incorrecta](docs/capturas/02_clave_incorrecta.png) | ![Kill switch](docs/capturas/04_confirmar_kill_switch.png) |
+
+Vista móvil: [`docs/capturas/05_movil.png`](docs/capturas/05_movil.png). Regenerar: `make capturas`.
+
+## Pruebas y reproducción de la evidencia
+| Comando | Qué hace |
+|---|---|
+| `make test` / `make lint` | pytest + vitest / ruff + mypy estricto + oxlint + eslint + vue-tsc (también en GitHub Actions, con build y auditoría de secretos) |
+| `make demo-errors` | Los **9 escenarios de error** con esperas reales → `docs/evidencia/errores.md` |
+| `make replay` | ≥ 20 ciclos en REPLAY con Ollama → `docs/evidencia/replay_ciclos.md` |
+| `make ml` | Pipeline ML completo y reproducible (requiere `make setup-ml`) → `docs/MODELO.md` |
+| `make comparar` | Sin LLM / con LLM / comprar y mantener con el pipeline completo (≈ 2 h con LLM) |
+| `make demo-ollama` | Consulta real a Ollama local → `docs/evidencia/ollama_local.md` |
+| `bash scripts/auditar_secretos.sh` | Árbol, historial y bundle del navegador |
+| `.venv/bin/python scripts/reconstruir_decision.py --db <bd>` | Reconstruye y verifica una decisión desde la bitácora |
+
+## Resultados
+<!-- RESULTADOS:START -->
+<!-- RESULTADOS:END -->
+
+## Cumplimiento de la rúbrica
+<!-- RUBRICA:START -->
+| Criterio | Peso | Promedio de factores | Puntaje |
+|---|---|---|---|
+| 1. App frontend y backend | 20 | 0.929 | **18.57** |
+| 2. Consideraciones financieras | 25 | 0.964 | **24.11** |
+| 3. ML/DL y predicciones | 20 | 0.938 | **18.75** |
+| 4. IA como cerebro | 15 | 0.964 | **14.46** |
+| 5. Trading: entry, long, short | 20 | 0.929 | **18.57** |
+| **Total** | 100 | | **94.46** (aprobado; umbral 70) |
+
+Detalle por indicador, evidencia y lo que falta: [`docs/RUBRICA_CHECK.md`](docs/RUBRICA_CHECK.md).
+<!-- RUBRICA:END -->
+
+## Estructura del repositorio
 ```
-Si `python3.12` no está en tu PATH: `make setup PYTHON=/ruta/a/python3.12`.
-
-## Seguridad
-- Secretos solo en el servidor (`.env`, fuera del repo). Ver `.env.example` (solo campos vacíos o de ejemplo).
-- El código actual no contiene ningún cliente ni ruta de órdenes. La prueba automatizada que lo demuestra está planeada (ver DoD en `PLAN_V1.md`).
+backend/app/     main (gateway) · esquemas · seguridad · servicio · orquestador · almacen · bitacora
+                 estrategia · indicadores · features · riesgo_final · metricas · agentes · llm · seguridad_prompt
+                 broker · ejecucion/{tipos,motor,bucle} · mexc · datos · config
+backend/tests/   pytest: indicadores, motor, riesgo, ML, agentes, bitácora, orquestador/API/WS, 9 errores, capas, sin órdenes reales
+frontend/src/    App · components/{PantallaAcceso,PanelAgente,GraficoVelas,PanelReflejo} · stores · api/{cliente,tiempoReal,schema}
+ml/              etiquetas · validacion · modelos · entrenar · informe · registro/        config/  prompts/  models/  fixtures/ohlcv/
+scripts/         demo_errors · replay · comparar_llm · reconstruir_decision · auditar_secretos · preparar_demo · capturas · versions …
+docs/            ARQUITECTURA · ESTRATEGIA · MODELO · resultados · DEMO · CHECKLIST_ENTREGA · RUBRICA_CHECK · INFORME · evidencia/ · historial/
+```
 
 ## Pendientes
-- **Vue vs React**: el protocolo del curso pide React + TS; **por confirmar con el profesor**. Si exige React, solo cambia `frontend/`.
-- **`npm audit`** reporta vulnerabilidades en `picomatch`, dependencia transitiva **solo de desarrollo** (vite/vitest); no se incluye en el build.
-- **Aviso de deprecación de Starlette** sobre `httpx` en `TestClient` (solo en pruebas).
-- `frontend/.npmrc` usa `legacy-peer-deps=true` por un bug de npm 10.9; los peers requeridos se declaran explícitamente.
-- Fases 2–10 de `PLAN_V1.md` (datos MEXC, modelo, Ollama, riesgo/Paper/SQLite, ciclo, UI, 9 errores, evaluación). Los artefactos reales del modelo aún no están en `models/`.
+- **Artefactos del curso** (checkpoints .keras del Avance 2, escaladores, regla del Avance 3) **no están en `models/`**: el LSTM
+  se entrenó aquí en pequeño (CPU de un M1) y el modelo de rendimiento del curso solo se conserva como feature provisional.
+- **El modelo no supera a las líneas base** y la tesis de tendencia no se sostiene en la prueba sellada: la app opera en modo
+  «regla técnica + riesgo» y, en operativa, Kelly sobre Wilson la frenará si no aparece ventaja. Probar otras tesis exige una
+  nueva prueba sellada (no reutilizar la actual).
+- **Ajuste de pesos de los agentes**: implementado y probado, pero en las corridas no se llegó al mínimo de 20 operaciones
+  cerradas por agente, así que los pesos siguen en los iniciales.
+- **Paper en vivo**: el modo real está verificado con ciclos sueltos (`scripts/ciclo_real.py`), pero no se ha dejado operando
+  varios días; por eso el deslizamiento real frente al supuesto solo está medido en replay.
+- **Vue vs React**: la rúbrica no exige React; sigue pendiente confirmarlo con el profesor.
+- `npm audit` reporta vulnerabilidades en dependencias **solo de desarrollo**; aviso de deprecación de Starlette sobre `httpx` en `TestClient`.
 
 ## Licencia
-MIT — ver `LICENSE`.
+MIT — ver [`LICENSE`](LICENSE). © 2026 Javier Ramírez González.
