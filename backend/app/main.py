@@ -120,8 +120,11 @@ def create_app(
         conexiones.loop = asyncio.get_running_loop()
         s.orq.oyentes.append(conexiones.publicar)
         if s.clave_efimera:
-            log.warning(
-                "MODO REPLAY SIN CLAVES: clave efímera de demo guardada en data/clave_demo.txt (no se versiona)."
+            # clave local, efímera y solo de replay (no protege nada real): se muestra para poder entrar a la demo
+            print(
+                "\n=== MODO REPLAY SIN CLAVES ===\nAbre http://127.0.0.1:8000 y entra con la clave efímera de esta sesión:\n"
+                f"    {s.clave}\n(también en data/clave_demo.txt; cambia en cada arranque; nunca se versiona)\n",
+                flush=True,
             )
         if s.modo == "real" and cfg.scheduler_activo:
             s.tareas += [
