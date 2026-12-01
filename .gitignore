@@ -22,6 +22,8 @@ node_modules/
 dist/
 .vite/
 coverage/
+test-results/
+playwright-report/
 # Sistema / editor
 .DS_Store
 Thumbs.db

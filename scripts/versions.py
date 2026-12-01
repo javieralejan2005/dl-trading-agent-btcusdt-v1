@@ -5,20 +5,21 @@ Uso:  python scripts/versions.py
 Reemplaza lo que haya entre <!-- VERSIONES:START --> y <!-- VERSIONES:END --> en README.md.
 Si una tecnología no está instalada, aparece como 'no instalado' (no se inventan versiones).
 """
-import json, shutil, subprocess, sys
+import json, os, re, shutil, sqlite3, subprocess, sys
 from importlib import metadata
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-PY = [  # (paquete pip, para qué se usa)
+PY = [  # (paquete pip, para qué se usa) — solo lo que el proyecto usa de verdad
     ("fastapi", "API del backend"), ("uvicorn", "Servidor ASGI"), ("pydantic", "Validación de datos y JSON del LLM"),
-    ("sqlalchemy", "Persistencia (SQLite)"), ("apscheduler", "Ciclo programado"), ("httpx", "Cliente HTTP (MEXC, Ollama)"),
-    ("tensorflow", "Modelo predictivo (Keras)"), ("scikit-learn", "Escaladores / regresión lineal"), ("numpy", "Cálculo numérico"),
-    ("pandas", "Datos"), ("pytest", "Pruebas backend"), ("ruff", "Linter Python"), ("mypy", "Tipado estático Python"),
+    ("pydantic-settings", "Configuración y secretos del servidor"), ("httpx", "Cliente HTTP (MEXC, Ollama)"),
+    ("numpy", "Variables y modelo (regresión lineal provisional)"), ("PyYAML", "Configuración de riesgo y agente"),
+    ("pytest", "Pruebas backend"), ("ruff", "Linter/formateador Python"), ("mypy", "Tipado estático Python"),
 ]
 NODE = [  # (paquete npm, para qué se usa)
     ("vue", "Interfaz (Vue 3)"), ("typescript", "Tipado del frontend"), ("vite", "Build y servidor de desarrollo"),
     ("pinia", "Estado de la UI"), ("vitest", "Pruebas frontend"), ("eslint", "Linter JS/TS"), ("vue-tsc", "Chequeo de tipos Vue"),
+    ("openapi-typescript", "Tipos TS generados del OpenAPI"), ("@playwright/test", "Capturas de la UI"),
 ]
 
 def cmd(args):
@@ -31,6 +32,24 @@ def cmd(args):
     except (subprocess.SubprocessError, OSError):
         return None
 
+def ollama_ver():
+    """Versión de Ollama aunque el servidor no esté corriendo (en ese caso la 1.ª línea es un aviso)."""
+    exe = shutil.which("ollama")
+    if not exe:
+        return None
+    r = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20)
+    m = re.search(r"(\d+\.\d+\.\d+)", r.stdout + r.stderr)
+    return m.group(1) if m else None
+
+def modelo_ollama():
+    """ID del modelo descargado en Ollama (o None si no está)."""
+    salida = subprocess.run([shutil.which("ollama") or "ollama", "list"], capture_output=True, text=True, timeout=20).stdout if shutil.which("ollama") else ""
+    nombre = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
+    for linea in salida.splitlines():
+        if linea.startswith(nombre + " "):
+            return linea.split()[1]
+    return None
+
 def pip_ver(n):
     try: return metadata.version(n)
     except metadata.PackageNotFoundError: return None
@@ -42,7 +61,9 @@ def npm_ver(n):
 
 filas = [("Python", sys.version.split()[0], "Lenguaje del backend"),
          ("Node.js", (cmd(["node", "-v"]) or "").lstrip("v") or None, "Entorno del frontend"),
-         ("Ollama", (cmd(["ollama", "--version"]) or "").split()[-1] if cmd(["ollama", "--version"]) else None, "LLM local")]
+         ("Ollama", ollama_ver(), "LLM local (servidor)"),
+         ("SQLite", sqlite3.sqlite_version, "Persistencia (módulo sqlite3 de Python)"),
+         ("qwen2.5:3b", modelo_ollama(), "Modelo del LLM (Ollama, Q4_K_M)")]
 filas += [(n, pip_ver(n), d) for n, d in PY] + [(n, npm_ver(n), d) for n, d in NODE]
 
 tabla = ["| Tecnología | Versión | Uso |", "|---|---|---|"]

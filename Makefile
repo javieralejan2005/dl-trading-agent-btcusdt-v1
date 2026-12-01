@@ -11,7 +11,8 @@ help:
 	@echo "make setup     -> crea .venv e instala dependencias backend + frontend"
 	@echo "make test      -> pruebas backend (pytest) + frontend (vitest)"
 	@echo "make lint      -> ruff + mypy en backend/, oxlint + eslint + vue-tsc en frontend/"
-	@echo "make versions  -> actualiza la tabla de versiones del README"
+	@echo "make versions  -> actualiza la tabla de versiones del README (usa el Node del PATH)"
+	@echo "make replay | demo-ollama | demo-errors | evaluar | capturas | openapi -> demos y evidencia"
 
 setup: setup-backend setup-frontend
 setup-backend:
@@ -41,7 +42,7 @@ dev-backend:
 dev-frontend: check-node
 	cd frontend && $(NPM) run dev
 
-versions:
+versions: check-node
 	$(PY) scripts/versions.py
 
 replay:          ## 25 ciclos en modo REPLAY (etiquetado) con Ollama local
@@ -59,3 +60,6 @@ capturas:        ## capturas de la UI con Playwright (replay + Ollama local)
 
 demo-errors:     ## los 9 escenarios de error con evidencia (esperas reales)
 	$(PY) scripts/demo_errors.py
+
+evaluar:         ## evaluación (a) sin LLM, (b) con LLM, (c) comprar y mantener → docs/resultados.md
+	$(PY) scripts/evaluar.py
