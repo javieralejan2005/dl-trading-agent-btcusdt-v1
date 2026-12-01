@@ -1,0 +1,14 @@
+# Dos escenarios de costos (docs/ESTRATEGIA.md §8). Fuente de comisiones: GET /api/v3/exchangeInfo?symbol=BTCUSDT
+# (API oficial de MEXC, consultada el 2026-12-01): makerCommission=0, takerCommission=0.0005.
+escenario_activo: realista
+escenarios:
+  curso:                       # protocolo del curso: 0 % de comisión
+    maker: 0.0
+    taker: 0.0
+    medio_spread: 0.0
+    deslizamiento: 0.0
+  realista:
+    maker: 0.0                 # exchangeInfo makerCommission
+    taker: 0.0005              # exchangeInfo takerCommission
+    medio_spread: 0.00005      # 0.005 % por lado; medido 0.00002 % (supuesto conservador)
+    deslizamiento: 0.0002      # 0.02 % en órdenes a mercado/stop; impacto medido de 50k USDT: 0.0017 %
