@@ -1,0 +1,1029 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Agente BTC/USDT (Paper)",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/salud": {
+      "get": {
+        "summary": "Salud",
+        "description": "Comprobación de vida pública (no expone datos sensibles).",
+        "operationId": "salud_api_salud_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Salud Api Salud Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/estado": {
+      "get": {
+        "summary": "Estado",
+        "operationId": "estado_api_estado_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisiones": {
+      "get": {
+        "summary": "Decisiones",
+        "operationId": "decisiones_api_decisiones_get",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Decision"
+                  },
+                  "title": "Response Decisiones Api Decisiones Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/errores": {
+      "get": {
+        "summary": "Errores",
+        "operationId": "errores_api_errores_get",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorRegistrado"
+                  },
+                  "title": "Response Errores Api Errores Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patrimonio": {
+      "get": {
+        "summary": "Patrimonio",
+        "operationId": "patrimonio_api_patrimonio_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PuntoPatrimonio"
+                  },
+                  "type": "array",
+                  "title": "Response Patrimonio Api Patrimonio Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/velas": {
+      "get": {
+        "summary": "Velas",
+        "operationId": "velas_api_velas_get",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "default": 120,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VelaApi"
+                  },
+                  "title": "Response Velas Api Velas Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ordenes": {
+      "get": {
+        "summary": "Ordenes",
+        "operationId": "ordenes_api_ordenes_get",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Orden"
+                  },
+                  "title": "Response Ordenes Api Ordenes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ciclo": {
+      "post": {
+        "summary": "Ciclo",
+        "operationId": "ciclo_api_ciclo_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCiclo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/control": {
+      "post": {
+        "summary": "Control",
+        "operationId": "control_api_control_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Control"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaControl"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/llm": {
+      "get": {
+        "summary": "Llm Info",
+        "operationId": "llm_info_api_llm_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Llm Info Api Llm Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Cartera": {
+        "properties": {
+          "efectivo_usdt": {
+            "type": "number",
+            "title": "Efectivo Usdt"
+          },
+          "btc": {
+            "type": "number",
+            "title": "Btc"
+          },
+          "precio_ref": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Ref"
+          },
+          "patrimonio_usdt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patrimonio Usdt"
+          },
+          "capital_inicial": {
+            "type": "number",
+            "title": "Capital Inicial"
+          },
+          "rendimiento_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendimiento Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "efectivo_usdt",
+          "btc",
+          "precio_ref",
+          "patrimonio_usdt",
+          "capital_inicial",
+          "rendimiento_pct"
+        ],
+        "title": "Cartera"
+      },
+      "Control": {
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "iniciar",
+              "pausar",
+              "detener"
+            ],
+            "title": "Accion"
+          },
+          "confirmar": {
+            "type": "boolean",
+            "title": "Confirmar",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "accion"
+        ],
+        "title": "Control"
+      },
+      "Decision": {
+        "properties": {
+          "open_time": {
+            "type": "integer",
+            "title": "Open Time"
+          },
+          "fecha_vela": {
+            "type": "string",
+            "title": "Fecha Vela"
+          },
+          "creado": {
+            "type": "string",
+            "title": "Creado"
+          },
+          "estrategia": {
+            "type": "string",
+            "title": "Estrategia"
+          },
+          "cierre": {
+            "type": "number",
+            "title": "Cierre"
+          },
+          "pronostico": {
+            "type": "number",
+            "title": "Pronostico"
+          },
+          "umbral": {
+            "type": "number",
+            "title": "Umbral"
+          },
+          "senal_modelo": {
+            "type": "string",
+            "title": "Senal Modelo"
+          },
+          "distancia_sma20": {
+            "type": "number",
+            "title": "Distancia Sma20"
+          },
+          "volatilidad_20": {
+            "type": "number",
+            "title": "Volatilidad 20"
+          },
+          "propuesta": {
+            "type": "string",
+            "title": "Propuesta"
+          },
+          "justificacion": {
+            "type": "string",
+            "title": "Justificacion"
+          },
+          "llm_valido": {
+            "type": "boolean",
+            "title": "Llm Valido"
+          },
+          "llm_latencia_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm Latencia Ms"
+          },
+          "llm_modelo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm Modelo"
+          },
+          "decision_final": {
+            "type": "string",
+            "title": "Decision Final"
+          },
+          "motivo": {
+            "type": "string",
+            "title": "Motivo"
+          },
+          "rechazada": {
+            "type": "boolean",
+            "title": "Rechazada"
+          },
+          "reglas": {
+            "type": "string",
+            "title": "Reglas"
+          },
+          "modelo_version": {
+            "type": "string",
+            "title": "Modelo Version"
+          },
+          "provisional": {
+            "type": "boolean",
+            "title": "Provisional"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open_time",
+          "fecha_vela",
+          "creado",
+          "estrategia",
+          "cierre",
+          "pronostico",
+          "umbral",
+          "senal_modelo",
+          "distancia_sma20",
+          "volatilidad_20",
+          "propuesta",
+          "justificacion",
+          "llm_valido",
+          "llm_latencia_ms",
+          "llm_modelo",
+          "decision_final",
+          "motivo",
+          "rechazada",
+          "reglas",
+          "modelo_version",
+          "provisional"
+        ],
+        "title": "Decision"
+      },
+      "ErrorRegistrado": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ts": {
+            "type": "string",
+            "title": "Ts"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ts",
+          "codigo",
+          "mensaje",
+          "detalle"
+        ],
+        "title": "ErrorRegistrado"
+      },
+      "Estado": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "const": "PAPER",
+            "title": "Modo"
+          },
+          "modo_datos": {
+            "type": "string",
+            "enum": [
+              "real",
+              "replay"
+            ],
+            "title": "Modo Datos"
+          },
+          "simbolo": {
+            "type": "string",
+            "title": "Simbolo"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "motivo_estado": {
+            "type": "string",
+            "title": "Motivo Estado"
+          },
+          "ultima_vela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Vela"
+          },
+          "proxima_ejecucion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Ejecucion"
+          },
+          "replay_reloj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replay Reloj"
+          },
+          "cartera": {
+            "$ref": "#/components/schemas/Cartera"
+          },
+          "riesgo": {
+            "$ref": "#/components/schemas/RiesgoResumen"
+          },
+          "modelo": {
+            "$ref": "#/components/schemas/ModeloInfo"
+          },
+          "llm_modelo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm Modelo"
+          },
+          "ultima_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo",
+          "modo_datos",
+          "simbolo",
+          "estado",
+          "motivo_estado",
+          "ultima_vela",
+          "proxima_ejecucion",
+          "replay_reloj",
+          "cartera",
+          "riesgo",
+          "modelo",
+          "llm_modelo",
+          "ultima_decision"
+        ],
+        "title": "Estado"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ModeloInfo": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "delta": {
+            "type": "number",
+            "title": "Delta"
+          },
+          "provisional": {
+            "type": "boolean",
+            "title": "Provisional"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "version",
+          "delta",
+          "provisional"
+        ],
+        "title": "ModeloInfo"
+      },
+      "Orden": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "lado": {
+            "type": "string",
+            "title": "Lado"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "creada": {
+            "type": "string",
+            "title": "Creada"
+          },
+          "ejecutar_open_time": {
+            "type": "integer",
+            "title": "Ejecutar Open Time"
+          },
+          "precio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio"
+          },
+          "cantidad_btc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Btc"
+          },
+          "monto_usdt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monto Usdt"
+          },
+          "costo_usdt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costo Usdt"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "lado",
+          "estado",
+          "creada",
+          "ejecutar_open_time",
+          "precio",
+          "cantidad_btc",
+          "monto_usdt",
+          "costo_usdt",
+          "motivo"
+        ],
+        "title": "Orden"
+      },
+      "PuntoPatrimonio": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "title": "Fecha"
+          },
+          "patrimonio": {
+            "type": "number",
+            "title": "Patrimonio"
+          },
+          "efectivo": {
+            "type": "number",
+            "title": "Efectivo"
+          },
+          "btc": {
+            "type": "number",
+            "title": "Btc"
+          },
+          "precio_cierre": {
+            "type": "number",
+            "title": "Precio Cierre"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "patrimonio",
+          "efectivo",
+          "btc",
+          "precio_cierre"
+        ],
+        "title": "PuntoPatrimonio"
+      },
+      "RespuestaCiclo": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "fecha_vela": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Vela"
+          },
+          "duplicado": {
+            "type": "boolean",
+            "title": "Duplicado"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "mensaje",
+          "fecha_vela",
+          "duplicado",
+          "decision"
+        ],
+        "title": "RespuestaCiclo"
+      },
+      "RespuestaControl": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "mensaje"
+        ],
+        "title": "RespuestaControl"
+      },
+      "RiesgoResumen": {
+        "properties": {
+          "max_exposicion_pct": {
+            "type": "number",
+            "title": "Max Exposicion Pct"
+          },
+          "perdida_diaria_max_pct": {
+            "type": "number",
+            "title": "Perdida Diaria Max Pct"
+          },
+          "antiguedad_max_dato_horas": {
+            "type": "number",
+            "title": "Antiguedad Max Dato Horas"
+          },
+          "costo_por_operacion": {
+            "type": "number",
+            "title": "Costo Por Operacion"
+          },
+          "stop_policy": {
+            "type": "string",
+            "title": "Stop Policy"
+          },
+          "fallos_consecutivos": {
+            "type": "integer",
+            "title": "Fallos Consecutivos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_exposicion_pct",
+          "perdida_diaria_max_pct",
+          "antiguedad_max_dato_horas",
+          "costo_por_operacion",
+          "stop_policy",
+          "fallos_consecutivos"
+        ],
+        "title": "RiesgoResumen"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VelaApi": {
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "title": "Fecha"
+          },
+          "open": {
+            "type": "number",
+            "title": "Open"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "close": {
+            "type": "number",
+            "title": "Close"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fecha",
+          "open",
+          "high",
+          "low",
+          "close"
+        ],
+        "title": "VelaApi"
+      }
+    }
+  }
+}

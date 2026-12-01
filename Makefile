@@ -49,3 +49,10 @@ replay:          ## 25 ciclos en modo REPLAY (etiquetado) con Ollama local
 
 demo-ollama:     ## consulta real a Ollama local y evidencia
 	$(PY) scripts/demo_ollama_local.py
+
+openapi:         ## exporta el OpenAPI y regenera los tipos TS del frontend
+	$(PY) scripts/exportar_openapi.py
+	cd frontend && npx openapi-typescript openapi.json -o src/api/schema.d.ts
+
+capturas:        ## capturas de la UI con Playwright (replay + Ollama local)
+	PATH=/usr/local/bin:$$PATH bash scripts/capturas.sh
