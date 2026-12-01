@@ -252,5 +252,7 @@ def test_cada_decision_se_reconstruye_desde_la_bitacora(tmp_path: Path) -> None:
     for ot in [ots[0], *ots[-5:]]:
         r = mod.reconstruir(tmp_path / "replay.db", open_time=ot)
         assert all(r["comprobaciones"].values()), r["comprobaciones"]
-    r = mod.reconstruir(tmp_path / "replay.db")  # última entrada enviada: agentes, riesgo, tamaño y orden presentes
+    r = mod.reconstruir(
+        tmp_path / "replay.db"
+    )  # última entrada enviada: agentes, riesgo, tamaño y orden presentes
     assert r["decision"]["orden"] and r["decision"]["voto"]["agentes"]
