@@ -25,7 +25,9 @@ log = logging.getLogger(__name__)
 
 RUTAS_PERMITIDAS = frozenset({"/api/v3/klines"})
 SIMBOLOS_PERMITIDOS = frozenset({"BTCUSDT"})
-INTERVALOS_MS = {"1d": 86_400_000}
+INTERVALOS_MS = {"1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
+# Nombre que espera la API de MEXC (verificado 2026-12-01: "1h" da "Invalid interval"; se usa "60m")
+INTERVALOS_API = {"1h": "60m", "4h": "4h", "1d": "1d"}
 MAX_VELAS_POR_PETICION = 500
 
 
@@ -47,6 +49,10 @@ class Vela:
     close: float
     volume: float
     close_time: int  # ms UTC
+
+    @property
+    def fecha_hora(self) -> str:
+        return datetime.fromtimestamp(self.open_time / 1000, UTC).isoformat(timespec="minutes")
 
     @property
     def fecha(self) -> str:
@@ -164,6 +170,7 @@ class ClienteMexc:
         intervalo: str = "1d",
         cantidad: int = 60,
         end_time: int | None = None,
+        validar: bool = True,
     ) -> list[Vela]:
         """Devuelve hasta `cantidad` velas CERRADAS, de la más antigua a la más reciente.
 
@@ -187,7 +194,11 @@ class ClienteMexc:
         primera = True
         while len(acumuladas) < cantidad:
             lote = min(MAX_VELAS_POR_PETICION, cantidad - len(acumuladas) + 1)  # +1: posible vela abierta
-            params: dict[str, str | int] = {"symbol": simbolo, "interval": intervalo, "limit": lote}
+            params: dict[str, str | int] = {
+                "symbol": simbolo,
+                "interval": INTERVALOS_API[intervalo],
+                "limit": lote,
+            }
             if primera and end_time is None:
                 pass  # sin ventana: la API devuelve las `lote` más recientes
             else:
@@ -207,7 +218,8 @@ class ClienteMexc:
                 break  # la API no retrocedió: evitar bucle infinito
             fin = mas_antigua - 1
         ordenadas = sorted(acumuladas.values(), key=lambda v: v.open_time)[-cantidad:]
-        validar_serie(ordenadas, intervalo)
+        if validar:
+            validar_serie(ordenadas, intervalo)
         return ordenadas
 
 
@@ -222,6 +234,16 @@ def validar_serie(velas: list[Vela], intervalo: str = "1d") -> None:
     for v in velas:
         if v.close_time - v.open_time not in (paso, paso - 1):
             raise ErrorDatos("intervalo", f"La vela {v.fecha} no dura un intervalo {intervalo}.")
+
+
+def detectar_huecos(velas: list[Vela], intervalo: str = "1d") -> list[tuple[str, str, int]]:
+    """Huecos (sin rellenar): (vela anterior, vela siguiente, velas faltantes) en UTC."""
+    paso = INTERVALOS_MS[intervalo]
+    huecos = []
+    for a, b in zip(velas, velas[1:], strict=False):
+        if b.open_time - a.open_time != paso:
+            huecos.append((a.fecha_hora, b.fecha_hora, (b.open_time - a.open_time) // paso - 1))
+    return huecos
 
 
 def validar_antiguedad(ultima: Vela, ahora: int, max_horas: float) -> None:
