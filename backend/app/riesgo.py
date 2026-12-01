@@ -67,13 +67,14 @@ def evaluar(ctx: Contexto, cfg: ConfigRiesgo) -> Decision:
             "se bloquean nuevas compras."
         )
     reglas.append(f"Pérdida del día {ctx.perdida_dia_pct:.2f} % dentro del límite")
-    if exposicion_pct >= cfg.max_exposicion_pct - 1e-9:
-        reglas.append(f"Exposición {exposicion_pct:.1f} % ya en el máximo")
-        return Decision("mantener", "Ya hay posición abierta al máximo de exposición.", False, 0.0, reglas)
     disponible = min(
         ctx.efectivo, patrimonio * cfg.max_exposicion_pct / 100 - valor_btc
     )  # sin apalancamiento
-    if disponible < max(cfg.monto_minimo_usdt, cfg.tamano_minimo_btc * ctx.precio):
+    minimo = max(cfg.monto_minimo_usdt, cfg.tamano_minimo_btc * ctx.precio)
+    if ctx.btc >= cfg.tamano_minimo_btc and disponible < minimo:
+        reglas.append(f"Exposición {exposicion_pct:.2f} %: posición ya abierta al máximo permitido")
+        return Decision("mantener", "Ya hay posición abierta al máximo de exposición.", False, 0.0, reglas)
+    if disponible < minimo:
         return rechazo(
             f"Saldo insuficiente: {ctx.efectivo:.2f} USDT disponibles (mínimo {cfg.monto_minimo_usdt:g})."
         )

@@ -139,3 +139,8 @@ def test_reinicio_recupera_estado_y_modos_no_se_mezclan(tmp_path: Path) -> None:
     db2.close()
     with pytest.raises(ErrorBD, match="no se mezclan"):
         BaseDatos(ruta, "replay", 50_000)
+
+
+def test_comprar_con_posicion_abierta_no_es_rechazo() -> None:
+    d = evaluar(ctx(efectivo=0.01, btc=0.5), CFG)
+    assert d.accion == "mantener" and not d.rechazada and "posición abierta" in d.motivo

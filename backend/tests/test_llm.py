@@ -80,15 +80,23 @@ def test_json_invalido_y_luego_valido() -> None:
     assert r.valida and r.intentos == 2
 
 
-def test_ollama_detenido_lanza_error_util() -> None:
-    c = ClienteOllama(transport=ollama_falso([httpx.ConnectError("rechazada")]))
+def test_ollama_detenido_reintenta_1_2_4_y_lanza_error_util() -> None:
+    esperas: list[float] = []
+    c = ClienteOllama(transport=ollama_falso([httpx.ConnectError("rechazada")] * 4), dormir=esperas.append)
     with pytest.raises(ErrorLLM) as e:
         c.proponer(DATOS, "2025-01-21")
     assert e.value.codigo == "ollama_no_disponible" and "ollama serve" in e.value.mensaje
+    assert esperas == [1, 2, 4]
+
+
+def test_ollama_se_recupera_tras_una_caida() -> None:
+    esperas: list[float] = []
+    c = ClienteOllama(transport=ollama_falso([httpx.ConnectError("x"), OK]), dormir=esperas.append)
+    assert c.proponer(DATOS, "2025-01-21").valida and esperas == [1]
 
 
 def test_modelo_no_descargado() -> None:
-    c = ClienteOllama(transport=ollama_falso([404]))
+    c = ClienteOllama(transport=ollama_falso([404]), dormir=lambda s: None)
     with pytest.raises(ErrorLLM, match="ollama pull"):
         c.proponer(DATOS, "2025-01-21")
 

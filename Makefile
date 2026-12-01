@@ -1,6 +1,6 @@
 # Atajos del proyecto.
 # Requisitos: Python >= 3.11 y Node 22 LTS (o >= 24.12). Node 23 NO es compatible con jsdom/vitest.
-.PHONY: help setup setup-backend setup-frontend test test-backend test-frontend lint lint-backend lint-frontend check-node dev-backend dev-frontend versions
+.PHONY: help setup setup-backend setup-frontend test test-backend test-frontend lint lint-backend lint-frontend check-node dev-backend dev-frontend versions replay demo-ollama demo-errors evaluar capturas openapi
 
 PYTHON ?= python3.12
 VENV   ?= .venv
@@ -43,3 +43,9 @@ dev-frontend: check-node
 
 versions:
 	$(PY) scripts/versions.py
+
+replay:          ## 25 ciclos en modo REPLAY (etiquetado) con Ollama local
+	$(PY) scripts/replay.py --ciclos 25 --inicio 2025-01-01
+
+demo-ollama:     ## consulta real a Ollama local y evidencia
+	$(PY) scripts/demo_ollama_local.py

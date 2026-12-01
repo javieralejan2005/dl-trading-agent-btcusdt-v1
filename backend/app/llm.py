@@ -16,6 +16,7 @@ import platform
 import re
 import subprocess
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from ipaddress import ip_address
@@ -130,6 +131,9 @@ class ClienteOllama:
         *,
         timeout_s: float = 30,
         reintentos: int = 2,
+        reintentos_conexion: int = 3,
+        espera_inicial_s: float = 1.0,
+        dormir: Callable[[float], None] = time.sleep,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         if not es_loopback(host):
@@ -145,6 +149,10 @@ class ClienteOllama:
         self.host = host
         self.modelo = modelo
         self.reintentos = reintentos
+        self.reintentos_conexion = reintentos_conexion
+        self.espera_inicial_s = espera_inicial_s
+        self._dormir = dormir
+        self.esperas: list[float] = []
         self._http = httpx.Client(base_url=host, timeout=timeout_s, transport=transport)
 
     def close(self) -> None:
@@ -182,6 +190,39 @@ class ClienteOllama:
             "hardware": hardware(),
         }
 
+    def _post_chat(self, mensajes: list[dict[str, str]]) -> httpx.Response:
+        """POST /api/chat con reintentos limitados ante caída (espera 1, 2, 4 s)."""
+        for intento in range(self.reintentos_conexion + 1):
+            try:
+                return self._http.post(
+                    "/api/chat",
+                    json={
+                        "model": self.modelo,
+                        "messages": mensajes,
+                        "stream": False,
+                        "format": ESQUEMA_SALIDA,
+                        "options": {"temperature": 0, "seed": 42},
+                    },
+                )
+            except httpx.TimeoutException as e:
+                ultimo: ErrorLLM = ErrorLLM(
+                    "ollama_timeout", "Ollama no respondió a tiempo; revisa la carga del equipo."
+                )
+                causa: Exception = e
+            except httpx.TransportError as e:
+                ultimo = ErrorLLM(
+                    "ollama_no_disponible",
+                    f"Ollama no está disponible en {self.host} ({type(e).__name__}). Inícialo con 'ollama serve'.",
+                )
+                causa = e
+            if intento < self.reintentos_conexion:
+                espera = self.espera_inicial_s * 2**intento
+                self.esperas.append(espera)
+                log.warning("%s Reintento en %.0f s", ultimo.mensaje, espera)
+                self._dormir(espera)
+        ultimo.mensaje += f" (tras {self.reintentos_conexion} reintentos: {self.esperas})"
+        raise ultimo from causa
+
     def proponer(self, datos: dict[str, object], fecha_vela: str) -> ResultadoLLM:
         """Pide una propuesta. Nunca lanza por JSON inválido: devuelve 'mantener' seguro.
 
@@ -193,26 +234,7 @@ class ClienteOllama:
         errores: list[str] = []
         t0 = time.perf_counter()
         for intento in range(1, self.reintentos + 2):
-            try:
-                r = self._http.post(
-                    "/api/chat",
-                    json={
-                        "model": self.modelo,
-                        "messages": mensajes,
-                        "stream": False,
-                        "format": ESQUEMA_SALIDA,
-                        "options": {"temperature": 0, "seed": 42},
-                    },
-                )
-            except httpx.TimeoutException as e:
-                raise ErrorLLM(
-                    "ollama_timeout", "Ollama no respondió a tiempo; revisa la carga del equipo."
-                ) from e
-            except httpx.TransportError as e:
-                raise ErrorLLM(
-                    "ollama_no_disponible",
-                    f"Ollama no está disponible en {self.host} ({type(e).__name__}). Inícialo con 'ollama serve'.",
-                ) from e
+            r = self._post_chat(mensajes)
             if r.status_code == 404:
                 raise ErrorLLM(
                     "modelo_no_descargado", f"Modelo '{self.modelo}' no descargado: ollama pull {self.modelo}"
