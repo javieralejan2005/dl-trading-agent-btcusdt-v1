@@ -86,6 +86,9 @@ class Sesion:
         self.pausa_hasta = 0
         self.pausa_drawdown = False
         self.kill_switch = False
+        self.pausado = (
+            False  # pausa de nuevas entradas (humana o automática); las posiciones siguen gestionándose
+        )
         self.curva: list[tuple[int, float]] = []
         self.lecturas = lecturas  # caché opcional (backtest): open_time → misma función leer()
         # Solo para LÍNEAS BASE del backtest (azar, cruce de medias): cambia la regla de entrada, nunca la gestión
@@ -164,6 +167,8 @@ class Sesion:
             motivo = "Régimen no alcista." if not lect.regimen_alcista else "Sin señal de impulso."
             return reg("sin_senal", motivo)
 
+        if self.pausado:
+            return reg("vetada_riesgo", "Agente pausado: no se abren nuevas posiciones hasta reanudar.")
         edad = 0.0 if ahora_ms is None else (ahora_ms - v.close_time) / self.paso_ms
         ver = evaluar_estado(
             EstadoRiesgo(

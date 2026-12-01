@@ -31,13 +31,17 @@ PROHIBIDOS = [
 def test_api_no_tiene_rutas_de_ordenes_reales() -> None:
     rutas = {p: set(m) for p, m in create_app().openapi()["paths"].items()}
     assert "/api/estado" in rutas  # la inspección ve también las rutas del router protegido
-    for ruta, metodos in rutas.items():
-        assert "real" not in ruta.lower()
-        if "orden" in ruta.lower() or "order" in ruta.lower():
-            assert metodos == {"get"}, f"{ruta} no debe aceptar escrituras"
-    # las únicas rutas que escriben solo actúan sobre el Paper local
+    for ruta in rutas:
+        assert not re.search(r"real|live|/v3/order|broker", ruta, re.I), ruta
+    # las únicas rutas que escriben actúan sobre el Paper local (ciclo, controles humanos, orden PAPER, modo=paper)
     escritura = {r for r, m in rutas.items() if m & {"post", "put", "patch", "delete"}}
-    assert escritura == {"/api/ciclo", "/api/control"}
+    assert escritura == {"/api/ciclo", "/api/control", "/api/modo", "/api/paper/ordenes"}
+
+
+def test_no_existe_adaptador_de_broker_real_en_el_codigo() -> None:
+    for archivo in APP_DIR.rglob("*.py"):
+        texto = archivo.read_text(encoding="utf-8")
+        assert not re.search(r"class\s+\w*(Real|Live|Mexc)Broker", texto), archivo.name
 
 
 def test_cliente_mexc_solo_lectura_publica() -> None:
@@ -46,9 +50,15 @@ def test_cliente_mexc_solo_lectura_publica() -> None:
     assert not {m for m in metodos if re.search(r"order|orden|trade|firm|sign", m, re.I)}
 
 
+def _sin_lista_de_bloqueo(texto: str) -> str:
+    """Quita el docstring del módulo y la línea RUTAS_PROHIBIDAS (la lista de rutas que el gateway BLOQUEA)."""
+    texto = re.sub(r'^""".*?"""', "", texto, count=1, flags=re.S)
+    return "\n".join(line for line in texto.splitlines() if not line.startswith("RUTAS_PROHIBIDAS"))
+
+
 def test_codigo_sin_endpoints_privados_ni_firma() -> None:
     for archivo in APP_DIR.rglob("*.py"):
-        texto = archivo.read_text(encoding="utf-8")
+        texto = _sin_lista_de_bloqueo(archivo.read_text(encoding="utf-8"))
         for patron in PROHIBIDOS:
             assert not re.search(patron, texto), f"{archivo.name} contiene '{patron}'"
 

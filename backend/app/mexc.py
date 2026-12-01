@@ -164,6 +164,16 @@ class ClienteMexc:
                 return base
         return base
 
+    def vela_en_curso(self, simbolo: str = "BTCUSDT", intervalo: str = "1d") -> Vela | None:
+        """Vela EN CURSO (abierta) solo para mostrarla en la UI etiquetada «en curso». NUNCA se usa para decidir."""
+        datos = self._get(
+            "/api/v3/klines", {"symbol": simbolo, "interval": INTERVALOS_API[intervalo], "limit": 1}
+        )
+        if not isinstance(datos, list) or not datos:
+            return None
+        v = _parsear(datos[-1])
+        return v if v.close_time > self._reloj_ms() else None
+
     def velas(
         self,
         simbolo: str = "BTCUSDT",
