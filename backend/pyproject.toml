@@ -17,11 +17,13 @@ dependencies = [
   "pyyaml>=6.0",
   "numpy>=1.26",
   "scipy>=1.11",
+  "scikit-learn>=1.4",
+  "joblib>=1.3",
 ]
 
 [project.optional-dependencies]
-# Solo si se usan los artefactos reales del modelo (regresión lineal de scikit-learn)
-modelo = ["scikit-learn>=1.4", "joblib>=1.3"]
+# Solo para entrenar/evaluar (paquete ml/): PyTorch (LSTM) y matplotlib (figuras). La app no los necesita.
+ml = ["torch>=2.2", "matplotlib>=3.8"]
 dev = [
   "ta>=0.11",        # SOLO para regenerar fixtures de indicadores (scripts/generar_fixtures_indicadores.py)
   "pandas>=2.0",
@@ -43,6 +45,7 @@ line-length = 110
 target-version = "py311"
 
 [tool.ruff.lint]
+isort = { known-first-party = ["app", "ml"] }
 select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM"]
 # E501: la longitud la controla `ruff format`; solo quedan cadenas largas de mensajes
 # E741: h, l, c son los nombres convencionales de alto, bajo y cierre

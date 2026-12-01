@@ -1,0 +1,26 @@
+{
+ "registro": "246bf151fd",
+ "modelo": "logistica",
+ "umbral": null,
+ "temporalidad": "4h",
+ "features": [
+  "r1",
+  "r5",
+  "r20",
+  "ret_lineal_curso",
+  "rsi",
+  "macd_hist_atr",
+  "atr_rel",
+  "adx",
+  "dist_sma20",
+  "dist_sma50",
+  "pend_sma50",
+  "bb_pct",
+  "dist_vwap",
+  "vol_z",
+  "regimen",
+  "senal"
+ ],
+ "calibracion": "isotonica",
+ "usable": false
+}

@@ -1,0 +1,16 @@
+# Experimento principal (fijado ANTES de mirar la prueba final). Ver docs/MODELO.md.
+temporalidad: 4h
+prueba_final_desde: "2025-06-01"   # periodo SELLADO: no se usa para nada hasta la evaluación final
+pliegues: 5                        # walk-forward (ventana expansiva) sobre el periodo de desarrollo
+embargo_velas: 20                  # >= H (horizonte de la triple barrera): purga etiquetas que se solapan
+fraccion_calibracion: 0.2          # último 20 % (tras embargo) de cada entrenamiento: calibración Platt/isotónica
+semilla: 42
+semillas_azar: 1000                # línea base "operar al azar"
+bootstrap: 5000
+lstm:
+  secuencia: 32
+  oculto: 32
+  epocas: 40
+  lote: 256
+  paciencia: 5
+  lr: 0.001

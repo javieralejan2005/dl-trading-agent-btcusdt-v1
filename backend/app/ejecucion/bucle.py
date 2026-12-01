@@ -73,6 +73,7 @@ class Sesion:
         costos: Costos,
         decisor: Decisor = confirmar_siempre,
         lecturas: dict[int, Lectura | None] | None = None,
+        regla_entrada: Callable[[Lectura, Lectura | None], bool] | None = None,
     ) -> None:
         self.motor, self.est, self.rsg, self.costos, self.decisor = motor, est, rsg, costos, decisor
         self.paso_ms = INTERVALOS_MS[est.temporalidad]
@@ -87,6 +88,10 @@ class Sesion:
         self.kill_switch = False
         self.curva: list[tuple[int, float]] = []
         self.lecturas = lecturas  # caché opcional (backtest): open_time → misma función leer()
+        # Solo para LÍNEAS BASE del backtest (azar, cruce de medias): cambia la regla de entrada, nunca la gestión
+        # de salida, el riesgo, el tamaño ni el motor. La app usa siempre la regla de la estrategia.
+        self.regla_entrada = regla_entrada
+        self.lectura_previa: Lectura | None = None
 
     # ------------------------------------------------------------------ controles humanos
     def activar_kill_switch(self) -> str:
@@ -139,6 +144,7 @@ class Sesion:
             if self.lecturas is not None and v.open_time in self.lecturas
             else leer(velas, self.est)
         )
+        previa, self.lectura_previa = self.lectura_previa, lect
         if lect is None:
             return reg(
                 "sin_datos",
@@ -153,7 +159,8 @@ class Sesion:
             return reg("en_posicion", "Posición abierta con bracket SL/TP activo.")
         if self.motor.e.pendiente is not None:
             return reg("en_posicion", "Hay una entrada pendiente.")
-        if not lect.senal_entrada:
+        senal = self.regla_entrada(lect, previa) if self.regla_entrada else lect.senal_entrada
+        if not senal:
             motivo = "Régimen no alcista." if not lect.regimen_alcista else "Sin señal de impulso."
             return reg("sin_senal", motivo)
 

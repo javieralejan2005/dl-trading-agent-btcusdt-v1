@@ -1,0 +1,580 @@
+{
+ "id": "e09f0556b9",
+ "fecha": "2026-12-01T20:49:32+00:00",
+ "config": {
+  "temporalidad": "4h",
+  "prueba_final_desde": "2025-06-01",
+  "pliegues": 5,
+  "embargo_velas": 20,
+  "fraccion_calibracion": 0.2,
+  "semilla": 42,
+  "semillas_azar": 50,
+  "bootstrap": 500,
+  "lstm": {
+   "secuencia": 32,
+   "oculto": 32,
+   "epocas": 3,
+   "lote": 256,
+   "paciencia": 5,
+   "lr": 0.001
+  }
+ },
+ "datos_sha256_16": "05a31e8f3c6b4eae",
+ "hardware": "arm64 Darwin 27.2.0 \u00b7 Python 3.12.14",
+ "features": [
+  "r1",
+  "r5",
+  "r20",
+  "ret_lineal_curso",
+  "rsi",
+  "macd_hist_atr",
+  "atr_rel",
+  "adx",
+  "dist_sma20",
+  "dist_sma50",
+  "pend_sma50",
+  "bb_pct",
+  "dist_vwap",
+  "vol_z",
+  "regimen",
+  "senal"
+ ],
+ "n_desarrollo": 13190,
+ "n_prueba_final": 3273,
+ "tasa_base_dev": 0.2816527672479151,
+ "pliegues": [
+  {
+   "pliegue": 1,
+   "modelo": "logistica",
+   "calibracion": "isotonica",
+   "n_ent": 4185,
+   "n_prueba": 1582,
+   "brier": 0.1618113590909972,
+   "segundos": 0.071195374999661
+  },
+  {
+   "pliegue": 1,
+   "modelo": "gbm",
+   "calibracion": "isotonica",
+   "n_ent": 4185,
+   "n_prueba": 1582,
+   "brier": 0.16344850108356654,
+   "segundos": 0.5197301250009332
+  },
+  {
+   "pliegue": 1,
+   "modelo": "lstm",
+   "calibracion": "isotonica",
+   "n_ent": 4185,
+   "n_prueba": 1582,
+   "brier": 0.16111254828563693,
+   "segundos": 4.125992749992292
+  },
+  {
+   "pliegue": 2,
+   "modelo": "logistica",
+   "calibracion": "isotonica",
+   "n_ent": 5451,
+   "n_prueba": 1583,
+   "brier": 0.20293406654963744,
+   "segundos": 0.016368958007660694
+  },
+  {
+   "pliegue": 2,
+   "modelo": "gbm",
+   "calibracion": "isotonica",
+   "n_ent": 5451,
+   "n_prueba": 1583,
+   "brier": 0.20278624819291885,
+   "segundos": 0.4980861670046579
+  },
+  {
+   "pliegue": 2,
+   "modelo": "lstm",
+   "calibracion": "isotonica",
+   "n_ent": 5451,
+   "n_prueba": 1583,
+   "brier": 0.19780264408457707,
+   "segundos": 1.061125666994485
+  },
+  {
+   "pliegue": 3,
+   "modelo": "logistica",
+   "calibracion": "isotonica",
+   "n_ent": 6717,
+   "n_prueba": 1583,
+   "brier": 0.21259197931754661,
+   "segundos": 0.01509716700820718
+  },
+  {
+   "pliegue": 3,
+   "modelo": "gbm",
+   "calibracion": "isotonica",
+   "n_ent": 6717,
+   "n_prueba": 1583,
+   "brier": 0.20377865649775423,
+   "segundos": 0.4750815000006696
+  },
+  {
+   "pliegue": 3,
+   "modelo": "lstm",
+   "calibracion": "isotonica",
+   "n_ent": 6717,
+   "n_prueba": 1583,
+   "brier": 0.21398053588377014,
+   "segundos": 1.3499242079997202
+  },
+  {
+   "pliegue": 4,
+   "modelo": "logistica",
+   "calibracion": "isotonica",
+   "n_ent": 7984,
+   "n_prueba": 1583,
+   "brier": 0.20531583452087768,
+   "segundos": 0.014303750009275973
+  },
+  {
+   "pliegue": 4,
+   "modelo": "gbm",
+   "calibracion": "isotonica",
+   "n_ent": 7984,
+   "n_prueba": 1583,
+   "brier": 0.20558069236301327,
+   "segundos": 0.4708505409944337
+  },
+  {
+   "pliegue": 4,
+   "modelo": "lstm",
+   "calibracion": "isotonica",
+   "n_ent": 7984,
+   "n_prueba": 1583,
+   "brier": 0.2100573755168371,
+   "segundos": 1.6819856250076555
+  },
+  {
+   "pliegue": 5,
+   "modelo": "logistica",
+   "calibracion": "isotonica",
+   "n_ent": 9250,
+   "n_prueba": 1583,
+   "brier": 0.2123389093540972,
+   "segundos": 0.020485207991441712
+  },
+  {
+   "pliegue": 5,
+   "modelo": "gbm",
+   "calibracion": "isotonica",
+   "n_ent": 9250,
+   "n_prueba": 1583,
+   "brier": 0.21960505786232842,
+   "segundos": 0.9714788750134176
+  },
+  {
+   "pliegue": 5,
+   "modelo": "lstm",
+   "calibracion": "isotonica",
+   "n_ent": 9250,
+   "n_prueba": 1583,
+   "brier": 0.21626572772093938,
+   "segundos": 1.6993607499898644
+  }
+ ],
+ "comparacion": [
+  {
+   "modelo": "logistica",
+   "brier": 0.19900312866360817,
+   "logloss": 0.5934152125132511,
+   "auc": 0.5517228878463684,
+   "segundos_totales": 0.13745045801624656
+  },
+  {
+   "modelo": "gbm",
+   "brier": 0.1990443284617455,
+   "logloss": 0.6133505162959336,
+   "auc": 0.5463684647884502,
+   "segundos_totales": 2.935227208014112
+  },
+  {
+   "modelo": "lstm",
+   "brier": 0.1998486603112423,
+   "logloss": 0.6115879859384884,
+   "auc": 0.5387166937631567,
+   "segundos_totales": 9.918388999984018
+  }
+ ],
+ "brier_tasa_base_oos": 0.19936388148374712,
+ "elegido": "logistica",
+ "supera_tasa_base_brier": true,
+ "acierto_equilibrio_realista": 0.42347599045646794,
+ "umbral": null,
+ "fiabilidad_dev": [
+  {
+   "desde": 0.0,
+   "hasta": 0.1,
+   "n": 29,
+   "p_media": 0.0,
+   "observado": 0.10344827586206896
+  },
+  {
+   "desde": 0.1,
+   "hasta": 0.2,
+   "n": 1023,
+   "p_media": 0.1604576272151238,
+   "observado": 0.2482893450635386
+  },
+  {
+   "desde": 0.2,
+   "hasta": 0.30000000000000004,
+   "n": 5091,
+   "p_media": 0.2514581764604319,
+   "observado": 0.25653113337261835
+  },
+  {
+   "desde": 0.30000000000000004,
+   "hasta": 0.4,
+   "n": 1549,
+   "p_media": 0.346895151277787,
+   "observado": 0.3208521626856036
+  },
+  {
+   "desde": 0.4,
+   "hasta": 0.5,
+   "n": 107,
+   "p_media": 0.44030453456394053,
+   "observado": 0.4392523364485981
+  },
+  {
+   "desde": 0.5,
+   "hasta": 0.6000000000000001,
+   "n": 50,
+   "p_media": 0.5486040920538532,
+   "observado": 0.32
+  },
+  {
+   "desde": 0.6000000000000001,
+   "hasta": 0.7000000000000001,
+   "n": 38,
+   "p_media": 0.6242690058479532,
+   "observado": 0.4473684210526316
+  },
+  {
+   "desde": 0.7000000000000001,
+   "hasta": 0.8,
+   "n": 1,
+   "p_media": 0.7155757392139819,
+   "observado": 0.0
+  },
+  {
+   "desde": 0.9,
+   "hasta": 1.0,
+   "n": 26,
+   "p_media": 0.9230769230769231,
+   "observado": 0.3076923076923077
+  }
+ ],
+ "prueba_final": {
+  "brier": 0.19461859273087884,
+  "brier_tasa_base": 0.19527313022084133,
+  "auc": 0.5356219687555647,
+  "fiabilidad": [
+   {
+    "desde": 0.2,
+    "hasta": 0.30000000000000004,
+    "n": 1556,
+    "p_media": 0.22870752365153416,
+    "observado": 0.2474293059125964
+   },
+   {
+    "desde": 0.30000000000000004,
+    "hasta": 0.4,
+    "n": 1637,
+    "p_media": 0.3218242418469964,
+    "observado": 0.2681734880879658
+   },
+   {
+    "desde": 0.4,
+    "hasta": 0.5,
+    "n": 80,
+    "p_media": 0.423076923076923,
+    "observado": 0.5625
+   }
+  ]
+ },
+ "backtests": {
+  "desarrollo_oos/curso": {
+   "regla_tecnica": {
+    "operaciones": 133,
+    "ganadoras": 48,
+    "win_rate": 0.3609022556390977,
+    "wilson_inf": 0.2842453886820436,
+    "wilson_sup": 0.44536871874941913,
+    "expectativa_usdt": -24.527852576992487,
+    "expectativa_r": -0.09901112298075158,
+    "profit_factor": 0.7932530848855514,
+    "rr_neto": 1.4047190044848303,
+    "acierto_equilibrio": 0.41584900278784664,
+    "drawdown_max": -0.10805372656801493,
+    "sharpe": -0.6046301425782329,
+    "rendimiento_neto": -0.06524408785480063,
+    "comisiones_totales": 0.0,
+    "expectativa_r_ic95": [
+     -0.2694403242098129,
+     0.07430508855014033
+    ],
+    "p_valor_vs_azar_rend": 0.9803921568627451,
+    "p_valor_vs_azar_exp": 0.9803921568627451
+   },
+   "regla_mas_modelo": null,
+   "cruce_medias": {
+    "operaciones": 84,
+    "ganadoras": 33,
+    "win_rate": 0.39285714285714285,
+    "wilson_inf": 0.2953034355732296,
+    "wilson_sup": 0.49978193494271117,
+    "expectativa_usdt": 11.044195487857115,
+    "expectativa_r": 0.04629376258490063,
+    "profit_factor": 1.106501948772387,
+    "rr_neto": 1.7100484662845983,
+    "acierto_equilibrio": 0.36899709080515913,
+    "drawdown_max": -0.03577698081360425,
+    "sharpe": 0.23384839573902796,
+    "rendimiento_neto": 0.01855424841959996,
+    "comisiones_totales": 0.0,
+    "expectativa_r_ic95": [
+     -0.15333893688567424,
+     0.2608011001703894
+    ],
+    "p_valor_vs_azar_rend": 0.3333333333333333,
+    "p_valor_vs_azar_exp": 0.27450980392156865
+   },
+   "comprar_y_mantener": {
+    "rendimiento_neto": 0.7755249542887361,
+    "drawdown_max": -0.7704082169103581
+   },
+   "azar": {
+    "semillas": 50,
+    "operaciones_media": 140.56,
+    "rendimiento_neto_p50": -0.0005053130927003546,
+    "rendimiento_neto_p95": 0.07594266762524989,
+    "expectativa_r_media": 0.00717942239139593,
+    "expectativa_r_p95": 0.10898755364669407
+   }
+  },
+  "desarrollo_oos/realista": {
+   "regla_tecnica": {
+    "operaciones": 133,
+    "ganadoras": 47,
+    "win_rate": 0.3533834586466165,
+    "wilson_inf": 0.27730226313674167,
+    "wilson_sup": 0.43769639064236787,
+    "expectativa_usdt": -34.25351045581196,
+    "expectativa_r": -0.14140658478743043,
+    "profit_factor": 0.7117549889979979,
+    "rr_neto": 1.3023601926346347,
+    "acierto_equilibrio": 0.43433690488527815,
+    "drawdown_max": -0.12331078986943778,
+    "sharpe": -0.9048915636271497,
+    "rendimiento_neto": -0.09111433781245903,
+    "comisiones_totales": 966.3582018977911,
+    "expectativa_r_ic95": [
+     -0.2985636837398891,
+     0.023185725159104695
+    ],
+    "p_valor_vs_azar_rend": 0.9803921568627451,
+    "p_valor_vs_azar_exp": 0.9607843137254902
+   },
+   "regla_mas_modelo": null,
+   "cruce_medias": {
+    "operaciones": 84,
+    "ganadoras": 33,
+    "win_rate": 0.39285714285714285,
+    "wilson_inf": 0.2953034355732296,
+    "wilson_sup": 0.49978193494271117,
+    "expectativa_usdt": -1.39253403527031,
+    "expectativa_r": -0.0032870645533576953,
+    "profit_factor": 0.98676146860752,
+    "rr_neto": 1.5249949969388947,
+    "acierto_equilibrio": 0.3960403886789168,
+    "drawdown_max": -0.04413931156283357,
+    "sharpe": -0.01900414659992674,
+    "rendimiento_neto": -0.0023394571792521024,
+    "comisiones_totales": 635.240272811138,
+    "expectativa_r_ic95": [
+     -0.19855038931614308,
+     0.2109338022074712
+    ],
+    "p_valor_vs_azar_rend": 0.2549019607843137,
+    "p_valor_vs_azar_exp": 0.2549019607843137
+   },
+   "comprar_y_mantener": {
+    "rendimiento_neto": 0.7728636631583123,
+    "drawdown_max": -0.7704082169103581
+   },
+   "azar": {
+    "semillas": 50,
+    "operaciones_media": 140.38,
+    "rendimiento_neto_p50": -0.03580889879407728,
+    "rendimiento_neto_p95": 0.03781286688844671,
+    "expectativa_r_media": -0.04240526618243777,
+    "expectativa_r_p95": 0.05503361069679159
+   }
+  },
+  "prueba_final/curso": {
+   "regla_tecnica": {
+    "operaciones": 54,
+    "ganadoras": 20,
+    "win_rate": 0.37037037037037035,
+    "wilson_inf": 0.25423375112039415,
+    "wilson_sup": 0.503725327527134,
+    "expectativa_usdt": -19.54428906055549,
+    "expectativa_r": -0.07662318993374723,
+    "profit_factor": 0.8325829648939563,
+    "rr_neto": 1.4153910403197258,
+    "acierto_equilibrio": 0.4140116375804846,
+    "drawdown_max": -0.03179325618564566,
+    "sharpe": -0.4620774156528727,
+    "rendimiento_neto": -0.021107832185400466,
+    "comisiones_totales": 0.0,
+    "expectativa_r_ic95": [
+     -0.3476401917969593,
+     0.16570123550466767
+    ],
+    "p_valor_vs_azar_rend": 0.8823529411764706,
+    "p_valor_vs_azar_exp": 0.8823529411764706
+   },
+   "regla_mas_modelo": null,
+   "cruce_medias": {
+    "operaciones": 35,
+    "ganadoras": 16,
+    "win_rate": 0.45714285714285713,
+    "wilson_inf": 0.30466019182957504,
+    "wilson_sup": 0.6181027504901676,
+    "expectativa_usdt": 32.468768293428575,
+    "expectativa_r": 0.13050541006254543,
+    "profit_factor": 1.4213540203803634,
+    "rr_neto": 1.6878578992016815,
+    "acierto_equilibrio": 0.37204347755772704,
+    "drawdown_max": -0.02823194011011365,
+    "sharpe": 0.6586479410031532,
+    "rendimiento_neto": 0.02272813780539984,
+    "comisiones_totales": 0.0,
+    "expectativa_r_ic95": [
+     -0.16692484714658032,
+     0.47061565408847095
+    ],
+    "p_valor_vs_azar_rend": 0.23529411764705882,
+    "p_valor_vs_azar_exp": 0.09803921568627451
+   },
+   "comprar_y_mantener": {
+    "rendimiento_neto": -0.4200301208851013,
+    "drawdown_max": -0.5475144565084009
+   },
+   "azar": {
+    "semillas": 50,
+    "operaciones_media": 59.68,
+    "rendimiento_neto_p50": 0.004898168391299529,
+    "rendimiento_neto_p95": 0.04416468438426022,
+    "expectativa_r_media": 0.010179314747819846,
+    "expectativa_r_p95": 0.14106998952553848
+   }
+  },
+  "prueba_final/realista": {
+   "regla_tecnica": {
+    "operaciones": 54,
+    "ganadoras": 19,
+    "win_rate": 0.35185185185185186,
+    "wilson_inf": 0.23823011031111618,
+    "wilson_sup": 0.48515169385748735,
+    "expectativa_usdt": -33.0918560907636,
+    "expectativa_r": -0.13264928473853835,
+    "profit_factor": 0.7209949443069269,
+    "rr_neto": 1.3281485816180232,
+    "acierto_equilibrio": 0.4295258506675795,
+    "drawdown_max": -0.043938831239841325,
+    "sharpe": -0.8518076295560396,
+    "rendimiento_neto": -0.035739204578024375,
+    "comisiones_totales": 506.5568611802863,
+    "expectativa_r_ic95": [
+     -0.36939700705117323,
+     0.1210111970287385
+    ],
+    "p_valor_vs_azar_rend": 0.8627450980392157,
+    "p_valor_vs_azar_exp": 0.8823529411764706
+   },
+   "regla_mas_modelo": null,
+   "cruce_medias": {
+    "operaciones": 35,
+    "ganadoras": 15,
+    "win_rate": 0.42857142857142855,
+    "wilson_inf": 0.2798456807626357,
+    "wilson_sup": 0.5914258897702688,
+    "expectativa_usdt": 15.93393924103588,
+    "expectativa_r": 0.0652034003250946,
+    "profit_factor": 1.1982501652773927,
+    "rr_neto": 1.597666887036524,
+    "acierto_equilibrio": 0.38496082965465295,
+    "drawdown_max": -0.029298595870246302,
+    "sharpe": 0.351498165357017,
+    "rendimiento_neto": 0.01115375746872549,
+    "comisiones_totales": 313.4551354720853,
+    "expectativa_r_ic95": [
+     -0.19206881816989319,
+     0.3530411197759146
+    ],
+    "p_valor_vs_azar_rend": 0.13725490196078433,
+    "p_valor_vs_azar_exp": 0.09803921568627451
+   },
+   "comprar_y_mantener": {
+    "rendimiento_neto": -0.420899423618061,
+    "drawdown_max": -0.5475144565084009
+   },
+   "azar": {
+    "semillas": 50,
+    "operaciones_media": 59.58,
+    "rendimiento_neto_p50": -0.014047653540271654,
+    "rendimiento_neto_p95": 0.020816742098101266,
+    "expectativa_r_media": -0.04986210073865477,
+    "expectativa_r_p95": 0.07172547557310921
+   }
+  }
+ },
+ "deriva": [
+  {
+   "desde": "2025-06-01",
+   "psi_prob": 0.0038770170176375624,
+   "brier": 0.20902163562530546,
+   "brier_tasa_base": 0.2087192340403845
+  },
+  {
+   "desde": "2025-08-30",
+   "psi_prob": 0.13575712995291359,
+   "brier": 0.19945144858263528,
+   "brier_tasa_base": 0.20629315367647238
+  },
+  {
+   "desde": "2025-11-28",
+   "psi_prob": 0.1588446802464472,
+   "brier": 0.1667541135534881,
+   "brier_tasa_base": 0.1699019482177916
+  },
+  {
+   "desde": "2026-02-26",
+   "psi_prob": 0.003474949604519628,
+   "brier": 0.24204831369929802,
+   "brier_tasa_base": 0.232980037679505
+  },
+  {
+   "desde": "2026-05-27",
+   "psi_prob": 0.09364625747029545,
+   "brier": 0.18419593260042508,
+   "brier_tasa_base": 0.18688451076517598
+  },
+  {
+   "desde": "2026-08-25",
+   "psi_prob": 0.14396588762414342,
+   "brier": 0.17370183524167437,
+   "brier_tasa_base": 0.173136722036341
+  }
+ ],
+ "segundos": 32.36959791700065
+}

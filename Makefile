@@ -1,6 +1,6 @@
 # Atajos del proyecto.
 # Requisitos: Python >= 3.11 y Node 22 LTS (o >= 24.12). Node 23 NO es compatible con jsdom/vitest.
-.PHONY: help setup setup-backend setup-frontend test test-backend test-frontend lint lint-backend lint-frontend check-node dev-backend dev-frontend versions replay demo-ollama demo-errors evaluar capturas openapi
+.PHONY: help setup setup-backend setup-frontend test test-backend test-frontend lint lint-backend lint-frontend check-node dev-backend dev-frontend versions ml setup-ml replay demo-ollama demo-errors evaluar capturas openapi
 
 PYTHON ?= python3.12
 VENV   ?= .venv
@@ -33,7 +33,7 @@ test-frontend: check-node
 
 lint: lint-backend lint-frontend
 lint-backend:
-	cd backend && ../$(PY) -m ruff check . && ../$(PY) -m ruff format --check . && ../$(PY) -m mypy
+	cd backend && ../$(PY) -m ruff check . ../ml && ../$(PY) -m ruff format --check . ../ml && ../$(PY) -m mypy
 lint-frontend: check-node
 	cd frontend && $(NPM) run lint:check && $(NPM) run type-check
 
@@ -63,3 +63,9 @@ demo-errors:     ## los 9 escenarios de error con evidencia (esperas reales)
 
 evaluar:         ## evaluación (a) sin LLM, (b) con LLM, (c) comprar y mantener → docs/resultados.md
 	$(PY) scripts/evaluar.py
+
+setup-ml:        ## dependencias de entrenamiento (PyTorch, matplotlib)
+	$(PY) -m pip install -q -e "backend[ml]"
+
+ml:              ## pipeline ML completo y reproducible (semillas fijas) → docs/MODELO.md, ml/registro/, models/final/
+	$(PY) -m ml.entrenar
