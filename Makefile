@@ -56,3 +56,6 @@ openapi:         ## exporta el OpenAPI y regenera los tipos TS del frontend
 
 capturas:        ## capturas de la UI con Playwright (replay + Ollama local)
 	PATH=/usr/local/bin:$$PATH bash scripts/capturas.sh
+
+demo-errors:     ## los 9 escenarios de error con evidencia (esperas reales)
+	$(PY) scripts/demo_errors.py

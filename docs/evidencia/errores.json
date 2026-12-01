@@ -1,0 +1,83 @@
+[
+  {
+    "n": 1,
+    "nombre": "API de MEXC sin respuesta o con 429",
+    "mensaje": "429 transitorio: recuperado tras esperas [1.0, 2.0] s. Sin respuesta: «MEXC no respondió a tiempo (timeout). Se agotaron 4 reintentos (esperas [1.0, 2.0, 4.0, 8.0]). Se pausan nuevas decisiones; revisa tu conexión o el estado de MEXC y reanuda desde la UI. Nuevas decisiones PAUSADAS; reanuda desde la UI cuando se resuelva.»",
+    "evento": "api_no_disponible",
+    "operaciones": "órdenes/decisiones (0, 0); estado=pausado",
+    "ok": true,
+    "segundos": 18.05
+  },
+  {
+    "n": 2,
+    "nombre": "Dato atrasado",
+    "mensaje": "La última vela cerrada (2025-02-28) tiene 40.0 h de antigüedad (máximo 36 h). No se decide con datos atrasados; revisa la fuente de datos.",
+    "evento": "dato_atrasado",
+    "operaciones": "órdenes/decisiones (0, 0)",
+    "ok": true,
+    "segundos": 0.04
+  },
+  {
+    "n": 3,
+    "nombre": "Ollama detenido",
+    "mensaje": "Ollama no está disponible en http://127.0.0.1:9 (ConnectError). Inícialo con 'ollama serve'. (tras 3 reintentos: [1.0, 2.0, 4.0]) Nuevas decisiones PAUSADAS; reanuda desde la UI cuando se resuelva.",
+    "evento": "ollama_no_disponible",
+    "operaciones": "órdenes/decisiones (0, 0); estado=pausado",
+    "ok": true,
+    "segundos": 7.08
+  },
+  {
+    "n": 4,
+    "nombre": "JSON inválido del LLM",
+    "mensaje": "JSON inválido del LLM tras reintentos: se mantiene por seguridad. → decisión final «mantener»",
+    "evento": "json_invalido",
+    "operaciones": "órdenes 0 (ninguna)",
+    "ok": true,
+    "segundos": 0.04
+  },
+  {
+    "n": 5,
+    "nombre": "Clave API incorrecta o ausente",
+    "mensaje": "401 «Falta la cabecera X-API-Key. Inicia sesión en la UI con la clave del servidor.» / 403 «Clave incorrecta. Verifica la clave e inténtalo de nuevo.»",
+    "evento": "auth_ausente, auth_incorrecta",
+    "operaciones": "decisiones tras los intentos: 0 (el ciclo no se ejecutó)",
+    "ok": true,
+    "segundos": 0.06
+  },
+  {
+    "n": 6,
+    "nombre": "Saldo insuficiente",
+    "mensaje": "Riesgo: «El LLM propuso comprar pero la señal del modelo no es de compra (ŷ ≤ δ).». Ejecución: «Saldo insuficiente al ejecutar: 0.50 USDT no cubren el mínimo (1e-06 BTC / 1 USDT).»",
+    "evento": "saldo_insuficiente",
+    "operaciones": "cartera (0.5, 0.0) sin cambios; órdenes ejecutadas 0",
+    "ok": true,
+    "segundos": 0.02
+  },
+  {
+    "n": 7,
+    "nombre": "Evento duplicado",
+    "mensaje": "La vela 2024-12-31 ya fue procesada; no se duplica.",
+    "evento": "evento_duplicado",
+    "operaciones": "órdenes/decisiones (0, 1) → (0, 1)",
+    "ok": true,
+    "segundos": 0.01
+  },
+  {
+    "n": 8,
+    "nombre": "Reinicio del backend",
+    "mensaje": "Tras reiniciar: «La vela 2025-01-05 ya fue procesada; no se duplica.»",
+    "evento": "evento_duplicado",
+    "operaciones": "cartera/órdenes/decisiones antes ((0.009499270003288984, 0.528587), (1, 6)) = después ((0.009499270003288984, 0.528587), (1, 6))",
+    "ok": true,
+    "segundos": 0.04
+  },
+  {
+    "n": 9,
+    "nombre": "Botón Detener",
+    "mensaje": "Sin confirmar: 400 «Confirma la acción 'detener' (confirmar=true).». Confirmado: «Agente detenido. 1 orden(es) pendiente(s) cancelada(s). La posición se mantiene (stop_policy=hold).» · siguiente ciclo: «Agente detenido: se liquidaron pendientes y se valoró la cartera, sin nuevas decisiones.»",
+    "evento": "estado_agente.estado=detenido · motivo «Detenido por el usuario (stop_policy=hold)»",
+    "operaciones": "decisiones 3 → 3; órdenes pendientes 0",
+    "ok": true,
+    "segundos": 0.04
+  }
+]

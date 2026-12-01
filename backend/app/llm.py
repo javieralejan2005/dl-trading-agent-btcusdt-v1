@@ -72,8 +72,10 @@ SISTEMA = (
     "órdenes reales; un motor de riesgo determinista revisará tu propuesta y puede rechazarla. "
     "Reglas: la posición solo puede ser larga o en efectivo (sin cortos ni apalancamiento). "
     "'comprar' abre posición si estás en efectivo; 'vender' cierra la posición; 'mantener' no cambia nada. "
-    "Considera la señal del modelo (comprar si pronostico > umbral), la tendencia (distancia a SMA20) y la "
-    "volatilidad. Responde SOLO con JSON: "
+    "La regla del modelo es: senal_modelo='comprar' (pronostico > umbral) => estar comprado; "
+    "senal_modelo='efectivo' => estar en efectivo (si hay posición, la regla sería 'vender'). "
+    "Puedes seguir la regla o ser más prudente según la tendencia (distancia a SMA20) y la volatilidad. "
+    "Responde SOLO con JSON: "
     '{"accion": "comprar|mantener|vender", "simbolo": "BTCUSDT", "fecha_vela": "AAAA-MM-DD", '
     '"justificacion": "máx. 2 frases en español"}.'
 )
