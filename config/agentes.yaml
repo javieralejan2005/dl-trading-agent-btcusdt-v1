@@ -1,0 +1,8 @@
+# Agentes de IA (solo confirman / vetan / se abstienen). El riesgo determinista conserva el veto vinculante.
+activo: true
+timeout_s: 45                 # tiempo máximo por consulta; si se excede → abstención de ese agente
+pesos_iniciales: {tecnico: 0.25, riesgo: 0.25, analista: 0.25, sentimiento: 0.25}
+piso_peso: 0.10               # ningún agente baja de este peso al ajustar
+min_operaciones_ajuste: 20    # operaciones cerradas votadas por agente antes de ajustar pesos
+veto_fuerte_confianza: 0.85   # un veto con confianza >= este valor veta por sí solo
+titulares_activo: false       # fuente externa de titulares: opcional, DESACTIVADA (dato no confiable)

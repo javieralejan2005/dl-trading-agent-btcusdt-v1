@@ -192,9 +192,16 @@ class ClienteOllama:
             "hardware": hardware(),
         }
 
-    def _post_chat(self, mensajes: list[dict[str, str]]) -> httpx.Response:
-        """POST /api/chat con reintentos limitados ante caída (espera 1, 2, 4 s)."""
-        for intento in range(self.reintentos_conexion + 1):
+    def _post_chat(
+        self,
+        mensajes: list[dict[str, str]],
+        formato: dict[str, object] | None = None,
+        timeout_s: float | None = None,
+        reintentos: int | None = None,
+    ) -> httpx.Response:
+        """POST /api/chat (temperatura 0, semilla fija) con reintentos limitados ante caída (espera 1, 2, 4 s)."""
+        n = self.reintentos_conexion if reintentos is None else reintentos
+        for intento in range(n + 1):
             try:
                 return self._http.post(
                     "/api/chat",
@@ -202,9 +209,10 @@ class ClienteOllama:
                         "model": self.modelo,
                         "messages": mensajes,
                         "stream": False,
-                        "format": ESQUEMA_SALIDA,
+                        "format": formato or ESQUEMA_SALIDA,
                         "options": {"temperature": 0, "seed": 42},
                     },
+                    timeout=timeout_s if timeout_s is not None else httpx.USE_CLIENT_DEFAULT,
                 )
             except httpx.TimeoutException as e:
                 ultimo: ErrorLLM = ErrorLLM(
@@ -217,13 +225,38 @@ class ClienteOllama:
                     f"Ollama no está disponible en {self.host} ({type(e).__name__}). Inícialo con 'ollama serve'.",
                 )
                 causa = e
-            if intento < self.reintentos_conexion:
+            if intento < n:
                 espera = self.espera_inicial_s * 2**intento
                 self.esperas.append(espera)
                 log.warning("%s Reintento en %.0f s", ultimo.mensaje, espera)
                 self._dormir(espera)
-        ultimo.mensaje += f" (tras {self.reintentos_conexion} reintentos: {self.esperas})"
+        ultimo.mensaje += f" (tras {n} reintentos: {self.esperas})"
         raise ultimo from causa
+
+    def consultar(
+        self, sistema: str, usuario: str, esquema: dict[str, object], timeout_s: float, reintentos: int = 0
+    ) -> tuple[str, float]:
+        """Consulta genérica con salida JSON forzada por esquema. Devuelve (contenido crudo, latencia ms).
+
+        Lanza ErrorLLM si Ollama no responde, tarda más de `timeout_s` o devuelve un error HTTP."""
+        t0 = time.perf_counter()
+        r = self._post_chat(
+            [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}],
+            esquema,
+            timeout_s,
+            reintentos,
+        )
+        if r.status_code == 404:
+            raise ErrorLLM(
+                "modelo_no_descargado", f"Modelo '{self.modelo}' no descargado: ollama pull {self.modelo}"
+            )
+        if r.status_code != 200:
+            raise ErrorLLM("ollama_error", f"Ollama respondió HTTP {r.status_code}: {r.text[:200]}")
+        try:
+            contenido = str(r.json()["message"]["content"])
+        except (KeyError, TypeError, ValueError) as e:
+            raise ErrorLLM("respuesta_invalida", f"Respuesta de Ollama sin contenido: {e}") from e
+        return contenido, (time.perf_counter() - t0) * 1000
 
     def proponer(self, datos: dict[str, object], fecha_vela: str) -> ResultadoLLM:
         """Pide una propuesta. Nunca lanza por JSON inválido: devuelve 'mantener' seguro.
