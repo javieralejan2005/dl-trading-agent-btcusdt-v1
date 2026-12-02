@@ -49,6 +49,36 @@ flowchart LR
 ```
 Detalle de capas, **flujo de decisión** y flujos REST/WebSocket en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
+## Machine Learning y redes neuronales
+Sí: el proyecto usa **machine learning clásico** y **redes neuronales (deep learning)**, entrenados y evaluados en el paquete
+[`ml/`](ml) (reproducible con `make setup-ml && make ml`, semillas fijas, registro en `ml/registro/`). Detalle en [`docs/MODELO.md`](docs/MODELO.md).
+
+| Tipo | Modelo | Para qué | Cómo se entrenó / usa |
+|---|---|---|---|
+| ML clásico | **Regresión logística** (scikit-learn) | Estimar P(tocar el TP antes que el SL en 20 velas) | Escalado dentro de cada pliegue, calibración isotónica |
+| ML clásico | **Gradient boosting** (`HistGradientBoostingClassifier`) | Mismo objetivo, relaciones no lineales | Árboles poco profundos y regularizados |
+| Red neuronal | **LSTM** (PyTorch, 32 unidades, secuencias de 32 velas × 16 features) | Mismo objetivo, con memoria temporal | Entrenada en CPU (MacBook Air M1, 8 GB), *early stopping* temporal, determinista |
+| Red neuronal (LLM) | **qwen2.5:3b** (transformer de 3.1B parámetros, Q4_K_M) en **Ollama local** | 4 agentes que solo **confirman / vetan / se abstienen** | Inferencia local en 127.0.0.1, temperatura 0, JSON validado |
+| Referencia del curso | Regresión lineal sobre 20 rendimientos (Avance 1, provisional) | Se conserva como *feature* (`ret_lineal_curso`) | Coeficientes fijos (`models/provisional/`) |
+
+**Validación:** etiquetado de **triple barrera**, *walk-forward* de 5 pliegues con **embargo de 20 velas** y una **prueba final
+sellada** (desde 2025-06-01) que el modelo nunca vio. Se compara contra 3 líneas base (comprar y mantener, azar con 1000 semillas,
+cruce de medias), con bootstrap y prueba de permutación.
+
+**Resultado honesto (fuera de muestra, 4h):**
+
+| Modelo | Brier | AUC | Costo (5 pliegues) |
+|---|---|---|---|
+| Regresión logística (elegida) | 0.1990 | 0.552 | 0.1 s |
+| Gradient boosting | 0.1990 | 0.546 | 1.5 s |
+| LSTM | 0.1997 | 0.538 | 11.2 s |
+| Tasa base (sin modelo) | 0.1994 | 0.500 | — |
+
+Ninguno mejora de forma relevante a la tasa base (*Brier skill score* 0.18 %, frente al ≥ 1 % fijado de antemano) y la curva de
+fiabilidad no permite ningún umbral rentable con costos. Por eso **el modelo no decide**: la app opera en modo «regla técnica + riesgo»,
+el modelo queda como información para el agente analista y la UI lo indica. Los checkpoints LSTM del curso (entrenados en T4) no
+estaban disponibles; el LSTM de este repositorio es uno pequeño entrenado aquí.
+
 ## Documentación
 | Documento | Contenido |
 |---|---|
@@ -156,6 +186,18 @@ Vista móvil: [`docs/capturas/05_movil.png`](docs/capturas/05_movil.png). Regene
 
 ## Resultados
 <!-- RESULTADOS:START -->
+Prueba sellada (4h, desde 2025-06-01, costos realistas). **Resultados honestos: nada supera de forma demostrable a las líneas base.**
+
+| Estrategia | Ops | Expectativa (R) [IC 95 %] | Rend. neto | p vs azar |
+|---|---|---|---|---|
+| Regla técnica + riesgo (sin LLM) | 54 | −0.133 [−0.382, 0.125] | −3.57 % | 0.816 |
+| Cruce de medias (línea base) | 35 | 0.065 [−0.218, 0.352] | 1.1 % | 0.140 |
+| Azar (1000 semillas, mediana) | 61 | −0.047 | −1.5 % | — |
+| Comprar y mantener | 1 | — | −42.1 % | — |
+
+La comparación **con LLM** (mismo periodo, costos y pipeline) se está recalculando tras corregir un error detectado en la primera
+corrida (ver `docs/historial/comparacion_con_bug_historial/`); se publicará en [`docs/resultados.md`](docs/resultados.md).
+Detalle del modelo y las líneas base: [`docs/MODELO.md`](docs/MODELO.md).
 <!-- RESULTADOS:END -->
 
 ## Cumplimiento de la rúbrica
