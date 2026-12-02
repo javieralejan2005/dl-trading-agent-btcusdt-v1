@@ -252,11 +252,22 @@ class Orquestador:
         self.db.bitacora.registrar("intento_prohibido", {"que": que, "origen": origen})
 
     # ------------------------------------------------------------------ decisor (modelo + agentes)
-    def _stats_regla(self) -> tuple[float | None, list[float] | None]:
+    def _stats_regla(self) -> dict[str, Any]:
+        """Acierto histórico de la regla que se muestra a los agentes.
+
+        Con pocas operaciones paper el acierto observado es ruido (n = 1 → 0 % o 100 %) y, si los agentes vetan por él, la
+        muestra nunca crece (círculo vicioso detectado en la evaluación). Por eso se usa el backtest de DESARROLLO (anterior a
+        la prueba sellada) hasta tener ≥ kelly_min_operaciones operaciones paper cerradas, el mismo mínimo que usa Kelly.
+        """
         ops = self.broker.e.operaciones
-        if ops:
+        if len(ops) >= self.rsg.kelly_min_operaciones:
             g = sum(o.pnl_neto > 0 for o in ops)
-            return g / len(ops), list(wilson(g, len(ops)))
+            return {
+                "acierto": round(g / len(ops), 3),
+                "wilson95": [round(x, 3) for x in wilson(g, len(ops))],
+                "n_operaciones": len(ops),
+                "fuente": "operaciones paper cerradas",
+            }
         reg = sorted((RAIZ / "ml" / "registro").glob("*.json")) if (RAIZ / "ml" / "registro").exists() else []
         for r in reg:
             if r.name.startswith("rapido_"):
@@ -264,8 +275,13 @@ class Orquestador:
             d = json.loads(r.read_text(encoding="utf-8"))
             bt = d.get("backtests", {}).get("desarrollo_oos/realista", {}).get("regla_tecnica")
             if bt:
-                return bt["win_rate"], [bt["wilson_inf"], bt["wilson_sup"]]
-        return None, None
+                return {
+                    "acierto": round(bt["win_rate"], 3),
+                    "wilson95": [round(bt["wilson_inf"], 3), round(bt["wilson_sup"], 3)],
+                    "n_operaciones": bt["operaciones"],
+                    "fuente": "backtest de desarrollo (anterior a la prueba sellada)",
+                }
+        return {"acierto": None, "wilson95": None, "n_operaciones": 0, "fuente": "sin historial"}
 
     def probabilidad_modelo(self, velas: list[Vela]) -> tuple[float | None, list[float], str]:
         X = matriz(velas, self.coef)
@@ -280,7 +296,7 @@ class Orquestador:
         p, _, _ = self.probabilidad_modelo(ctx.velas)
         if self.modelo.usable and self.modelo.umbral is not None and (p is None or p <= self.modelo.umbral):
             return VotoDecisor(False, p, {"modo": "modelo", "motivo": f"p={p} ≤ umbral {self.modelo.umbral}"})
-        acierto, wil = self._stats_regla()
+        historial = self._stats_regla()
         curva = self.sesion.curva
         dd = 100 * (curva[-1][1] / self.sesion.pico - 1) if curva else 0.0
         self.panel.extra = {
@@ -288,9 +304,8 @@ class Orquestador:
             "fecha_vela": ctx.velas[-1].fecha_hora,
             "p_modelo": p,
             "modelo_usable": self.modelo.usable,
-            "acierto_regla": acierto,
-            "wilson_regla": wil,
-            "drawdown_pct": round(dd, 2),
+            "historial_regla": historial,
+            "drawdown_actual": f"{dd:.2f} % desde el máximo de patrimonio",
             "racha": self.sesion.racha,
         }
         self.panel.pesos = self.pesos

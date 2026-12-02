@@ -256,3 +256,17 @@ def test_cada_decision_se_reconstruye_desde_la_bitacora(tmp_path: Path) -> None:
         tmp_path / "replay.db"
     )  # última entrada enviada: agentes, riesgo, tamaño y orden presentes
     assert r["decision"]["orden"] and r["decision"]["voto"]["agentes"]
+
+
+def test_historial_de_la_regla_no_usa_muestras_diminutas_del_paper(tmp_path: Path) -> None:
+    """Regresión: con 1 operación perdedora el acierto observado era 0 % y los agentes vetaban para siempre."""
+    from app.ejecucion.tipos import Lado, Operacion
+
+    s = servicio(tmp_path, LLMSimulado())
+    s.orq.broker.e.operaciones.append(
+        Operacion("ent:1", Lado.LARGO, 0.1, 1, 2, 100, 95, 95, 110, 0, -5, 5, "sl")
+    )
+    h = s.orq._stats_regla()
+    assert h["fuente"].startswith("backtest de desarrollo") and h["n_operaciones"] >= 30 and h["acierto"] > 0
+    s.orq.broker.e.operaciones.extend([s.orq.broker.e.operaciones[0]] * 29)
+    assert s.orq._stats_regla()["fuente"] == "operaciones paper cerradas"

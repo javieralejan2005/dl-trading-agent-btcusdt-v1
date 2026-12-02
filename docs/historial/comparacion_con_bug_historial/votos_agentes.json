@@ -1,0 +1,158 @@
+{
+ "votos": {
+  "analista:abstener": 33,
+  "analista:vetar": 274,
+  "riesgo:confirmar": 2,
+  "riesgo:vetar": 305,
+  "sentimiento:abstener": 307,
+  "tecnico:abstener": 18,
+  "tecnico:confirmar": 158,
+  "tecnico:vetar": 131
+ },
+ "veto_fuerte_por": {
+  "tecnico": 49,
+  "None": 2,
+  "riesgo": 245,
+  "analista": 11
+ },
+ "candidatas": 307,
+ "S_media": -0.537828447339848,
+ "S_no_negativa": 16,
+ "ejemplos": [
+  {
+   "vela": "2025-09-13T08:00+00:00",
+   "agentes": [
+    {
+     "rol": "tecnico",
+     "voto": "vetar",
+     "confianza": 0.8,
+     "razon": "El RSI está cerca de sobrecompra (65.32) y el precio está muy por encima de la banda superior del Bollinger (0.789). Además, el ADX es débil (39.96) y el histograma MACD está decreciente (46.6). Estos indicadores sugieren una posible reversión alcista."
+    },
+    {
+     "rol": "riesgo",
+     "voto": "vetar",
+     "confianza": 0.85,
+     "razon": "El acierto histórico de la regla es cero, lo que sugiere que la regla no ha demostrado ser efectiva en el pasado. Además, el drawdown actual del 65% es preocupante y podría comprometer la capacidad de recuperación de la cuenta en caso de pérdida."
+    },
+    {
+     "rol": "analista",
+     "voto": "vetar",
+     "confianza": 0.85,
+     "razon": "El modelo no es utilizable y el acierto histórico de la regla es muy bajo (0.0)."
+    },
+    {
+     "rol": "sentimiento",
+     "voto": "abstener",
+     "confianza": 0.6,
+     "razon": "El proxy de precio/volumen muestra una expansión del rango positiva (0.457) y una proporción de velas alcistas alta (0.563), pero el z-score del volumen negativo (-1.271) puede sugerir una posible sobreventa. La falta de noticias externas no proporciona contexto adicional."
+    }
+   ],
+   "datos_riesgo": {
+    "acierto_equilibrio": 0.433,
+    "acierto_historico_regla": 0.0,
+    "atr_relativo_pct": 0.705,
+    "cierre": 115974.92,
+    "drawdown_actual_pct": -0.65,
+    "racha_perdidas": 1,
+    "rr_neto": 1.308,
+    "simbolo": "BTCUSDT",
+    "sl": 114340.71,
+    "sl_en_atr": 2.0,
+    "temporalidad": "4h",
+    "tp": 118426.23,
+    "tp_en_atr": 3.0,
+    "vela_t": "2025-09-13T08:00+00:00"
+   }
+  },
+  {
+   "vela": "2026-01-04T12:00+00:00",
+   "agentes": [
+    {
+     "rol": "tecnico",
+     "voto": "vetar",
+     "confianza": 0.8,
+     "razon": "El RSI está cerca de sobrecompra (69.43) y el precio está muy por encima de la banda superior del Bollinger (posición 0.87). Además, el ADX es débil (29.18) y el histograma MACD está decreciente (158.68). Estos indicadores sugieren una posible continuación bajista."
+    },
+    {
+     "rol": "riesgo",
+     "voto": "vetar",
+     "confianza": 0.85,
+     "razon": "El acierto histórico de la regla es cero, lo que sugiere que la regla no ha demostrado ser efectiva en el pasado. Además, el acierto requerido (0.43) es muy bajo en comparación con el acierto histórico (0.0), lo que indica que el riesgo-beneficio no está equilibrado."
+    },
+    {
+     "rol": "analista",
+     "voto": "vetar",
+     "confianza": 0.85,
+     "razon": "El modelo no es utilizable y el acierto histórico de la regla es muy bajo (0.0)."
+    },
+    {
+     "rol": "sentimiento",
+     "voto": "abstener",
+     "confianza": 0.65,
+     "razon": "El proxy de precio/volumen muestra una expansión del rango positiva (0.525) y una proporción de velas alcistas alta (0.736), pero la z-score del volumen negativo (-0.197) puede sugerir una posible contracción. No hay señales claras de compra o venta."
+    }
+   ],
+   "datos_riesgo": {
+    "acierto_equilibrio": 0.43,
+    "acierto_historico_regla": 0.0,
+    "atr_relativo_pct": 0.788,
+    "cierre": 91335.29,
+    "drawdown_actual_pct": -0.65,
+    "racha_perdidas": 1,
+    "rr_neto": 1.327,
+    "simbolo": "BTCUSDT",
+    "sl": 89895.1,
+    "sl_en_atr": 2.0,
+    "temporalidad": "4h",
+    "tp": 93495.57,
+    "tp_en_atr": 3.0,
+    "vela_t": "2026-01-04T12:00+00:00"
+   }
+  },
+  {
+   "vela": "2026-04-09T04:00+00:00",
+   "agentes": [
+    {
+     "rol": "tecnico",
+     "voto": "confirmar",
+     "confianza": 0.85,
+     "razon": "Los indicadores indican una posible continuación alcista, con RSI cerca de sobrecompra y ADX débil."
+    },
+    {
+     "rol": "riesgo",
+     "voto": "vetar",
+     "confianza": 0.85,
+     "razon": "El acierto requerido de 0.417 es muy bajo frente al acierto histórico de la regla de 0.0, lo que sugiere que el riesgo-beneficio no está equilibrado."
+    },
+    {
+     "rol": "analista",
+     "voto": "vetar",
+     "confianza": 0.85,
+     "razon": "El modelo no es utilizable y el acierto histórico de la regla es muy bajo (0.0)."
+    },
+    {
+     "rol": "sentimiento",
+     "voto": "abstener",
+     "confianza": 0.6,
+     "razon": "El proxy de precio/volumen muestra señales mixtas y no hay noticias externas. La confianza en los datos es moderada."
+    }
+   ],
+   "datos_riesgo": {
+    "acierto_equilibrio": 0.417,
+    "acierto_historico_regla": 0.0,
+    "atr_relativo_pct": 1.377,
+    "cierre": 70979.88,
+    "drawdown_actual_pct": -0.65,
+    "racha_perdidas": 1,
+    "rr_neto": 1.398,
+    "simbolo": "BTCUSDT",
+    "sl": 69025.41,
+    "sl_en_atr": 2.0,
+    "temporalidad": "4h",
+    "tp": 73911.59,
+    "tp_en_atr": 3.0,
+    "vela_t": "2026-04-09T04:00+00:00"
+   }
+  }
+ ]
+}
