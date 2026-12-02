@@ -270,3 +270,18 @@ def test_historial_de_la_regla_no_usa_muestras_diminutas_del_paper(tmp_path: Pat
     assert h["fuente"].startswith("backtest de desarrollo") and h["n_operaciones"] >= 30 and h["acierto"] > 0
     s.orq.broker.e.operaciones.extend([s.orq.broker.e.operaciones[0]] * 29)
     assert s.orq._stats_regla()["fuente"] == "operaciones paper cerradas"
+
+
+def test_bd_de_version_anterior_se_rechaza_con_mensaje_util(tmp_path: Path) -> None:
+    import sqlite3
+
+    from app.almacen import Almacen, ErrorAlmacen
+
+    ruta = tmp_path / "v1.db"
+    con = sqlite3.connect(ruta)
+    con.execute("CREATE TABLE meta (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)")
+    con.execute("INSERT INTO meta VALUES ('modo', 'real')")
+    con.commit()
+    con.close()
+    with pytest.raises(ErrorAlmacen, match="versión anterior"):
+        Almacen(ruta, "real")

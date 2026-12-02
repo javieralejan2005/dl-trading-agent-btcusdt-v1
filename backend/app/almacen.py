@@ -35,6 +35,9 @@ CREATE TABLE IF NOT EXISTS estado (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
 """
 
 
+VERSION_ESQUEMA = "final-1"
+
+
 def ahora_iso() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -44,7 +47,8 @@ class ErrorAlmacen(RuntimeError):
 
 
 class Almacen:
-    def __init__(self, ruta: Path | str, modo: str) -> None:
+    def __init__(self, ruta: Path | str, modo: str, *, permitir_esquema_previo: bool = False) -> None:
+        """`permitir_esquema_previo` solo para herramientas de análisis de solo lectura (nunca para operar)."""
         self.ruta = str(ruta)
         if self.ruta != ":memory:":
             Path(self.ruta).parent.mkdir(parents=True, exist_ok=True)
@@ -55,8 +59,20 @@ class Almacen:
             self.con.execute("PRAGMA journal_mode=WAL")
             self.con.executescript(ESQUEMA)
             fila = self.con.execute("SELECT valor FROM meta WHERE clave='modo'").fetchone()
+            esquema = self.con.execute("SELECT valor FROM meta WHERE clave='esquema'").fetchone()
+            if (
+                fila is not None
+                and not permitir_esquema_previo
+                and (esquema is None or esquema["valor"] != VERSION_ESQUEMA)
+            ):
+                raise ErrorAlmacen(
+                    f"{self.ruta} es de una versión anterior de la app (esquema "
+                    f"{esquema['valor'] if esquema else 'v1'}; se espera {VERSION_ESQUEMA}). Usa otro DB_PATH o "
+                    "mueve ese archivo: no se migra automáticamente para no mezclar resultados."
+                )
             if fila is None:
                 self.con.execute("INSERT INTO meta VALUES ('modo', ?)", (modo,))
+                self.con.execute("INSERT INTO meta VALUES ('esquema', ?)", (VERSION_ESQUEMA,))
             elif fila["valor"] != modo:
                 raise ErrorAlmacen(
                     f"{self.ruta} pertenece al modo '{fila['valor']}' y se intentó abrir en modo '{modo}'. "

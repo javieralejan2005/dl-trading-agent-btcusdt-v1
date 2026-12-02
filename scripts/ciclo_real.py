@@ -2,7 +2,7 @@
 """Un ciclo en modo REAL: velas 4h de MEXC en vivo (datos públicos) + agentes de Ollama local + PaperBroker.
 
 Sigue siendo PAPER: no existe ruta de órdenes reales. BD propia del modo real (temporal por defecto).
-Uso: .venv/bin/python scripts/ciclo_real.py [--db data/ciclo_real_demo.db]   → docs/evidencia/ciclo_real.md
+Uso: .venv/bin/python scripts/ciclo_real.py [--db data/ciclo_real_final.db]   → docs/evidencia/ciclo_real.md
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from app.servicio import crear_servicio  # noqa: E402
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default="data/ciclo_real_demo.db")
+    ap.add_argument("--db", default="data/ciclo_real_final.db")
     a = ap.parse_args()
     s = crear_servicio(
         Ajustes(
