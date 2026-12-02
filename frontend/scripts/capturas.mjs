@@ -21,6 +21,13 @@ const entrar = async (p, clave = CLAVE) => {
   await p.fill('[data-test="clave"]', clave)
   await p.click('[data-test="entrar"]')
 }
+// espera datos reales: filas en la tabla de decisiones, WebSocket conectado y sin «Cargando…»
+const listo = async (p) => {
+  await p.waitForSelector('[data-test="tabla-decisiones"] tbody tr')
+  await p.waitForFunction(() => document.querySelector('[data-test="conexion"]')?.textContent?.includes('En vivo'))
+  await p.waitForFunction(() => !document.querySelector('[data-test="cargando"]'))
+  await p.waitForTimeout(1000)
+}
 
 await sesion({ width: 1280, height: 800 }, '01_acceso', async () => {})
 await sesion({ width: 1280, height: 800 }, '02_clave_incorrecta', async (p) => {
@@ -29,17 +36,17 @@ await sesion({ width: 1280, height: 800 }, '02_clave_incorrecta', async (p) => {
 })
 await sesion({ width: 1440, height: 900 }, '03_panel', async (p) => {
   await entrar(p)
+  await listo(p)
   await p.waitForSelector('[data-test="tabla-agentes"]')
-  await p.waitForTimeout(800)
 })
 await sesion({ width: 1280, height: 900 }, '04_confirmar_kill_switch', async (p) => {
   await entrar(p)
-  await p.waitForSelector('[data-test="tabla-decisiones"]')
+  await listo(p)
   await p.click('[data-test="kill"]')
   await p.waitForSelector('[data-test="confirmacion"]')
 })
 await sesion({ width: 390, height: 844 }, '05_movil', async (p) => {
   await entrar(p)
-  await p.waitForSelector('[data-test="tabla-decisiones"]')
+  await listo(p)
 })
 await navegador.close()

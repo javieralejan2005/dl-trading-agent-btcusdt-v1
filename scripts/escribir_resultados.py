@@ -88,7 +88,12 @@ def main() -> None:
     bloque = ("<!-- RESULTADOS:START -->\nPrueba sellada (4h, desde " + comp["desde"] + ", costos realistas, mismo pipeline). **Resultados honestos: nada supera "
               "de forma demostrable a las líneas base.**\n\n" + "\n".join(t) + "\n\n" + linea_ml + "\n\nDetalle: [`docs/resultados.md`](docs/resultados.md) y [`docs/MODELO.md`](docs/MODELO.md).\n")
     readme.write_text(txt[:i] + bloque + txt[j:], encoding="utf-8")
-    print("docs/resultados.md y README actualizados")
+    inf = RAIZ / "docs" / "INFORME.md"
+    txt = inf.read_text(encoding="utf-8")
+    i, j = txt.index("<!-- INFORME:START -->"), txt.index("<!-- INFORME:END -->")
+    resumen_inf = "\n".join(["<!-- INFORME:START -->", *t, "", *(analisis[1:4] if analisis else []), "", linea_ml, ""])
+    inf.write_text(txt[:i] + resumen_inf + txt[j:], encoding="utf-8")
+    print("docs/resultados.md, README e INFORME actualizados")
 
 
 if __name__ == "__main__":
